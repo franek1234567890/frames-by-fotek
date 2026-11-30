@@ -197,8 +197,8 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-strong/15 blur-[130px]" />
-        <div className="absolute -right-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[130px]" />
+        <div className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-strong/15 blur-[130px]" data-parallax="0.16" />
+        <div className="absolute -right-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[130px]" data-parallax="-0.1" />
         <div className="grid-lines absolute inset-0 opacity-40" />
         <div className="noise absolute inset-0" />
         <div className="absolute left-1/2 top-1/2 h-[70rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[.04]" />
@@ -208,7 +208,10 @@ export function Hero() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
-      <div className="container-page relative flex min-h-[calc(100svh-72px)] flex-col justify-center py-16 sm:py-20">
+      <div
+        className="container-page relative flex min-h-[calc(100svh-72px)] flex-col justify-center py-16 sm:py-20"
+        data-hero-scroll
+      >
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
           <div>
             <div

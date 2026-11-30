@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Project } from "../lib/content";
 import { contact, projects } from "../lib/content";
+import { setScrollLocked } from "../lib/scroll";
 import { cn, revealDelay } from "../lib/utils";
 import { ArrowUpRightIcon, CloseIcon } from "./icons";
 import { PosterArt } from "./poster-art";
@@ -120,7 +121,7 @@ export function Portfolio() {
 
   const openProject = (project: Project) => {
     setActive(project);
-    document.documentElement.classList.add("overflow-hidden");
+    setScrollLocked(true);
   };
 
   useEffect(() => {
@@ -137,7 +138,7 @@ export function Portfolio() {
 
   const onDialogClose = () => {
     setActive(null);
-    document.documentElement.classList.remove("overflow-hidden");
+    setScrollLocked(false);
   };
 
   useEffect(() => {
@@ -154,7 +155,7 @@ export function Portfolio() {
   }, [active]);
 
   useEffect(() => {
-    return () => document.documentElement.classList.remove("overflow-hidden");
+    return () => setScrollLocked(false);
   }, []);
 
   const mailto = active

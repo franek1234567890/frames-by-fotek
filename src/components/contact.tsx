@@ -42,6 +42,7 @@ export function Contact() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-accent-strong/10 blur-[130px]"
+        data-parallax="0.12"
       />
       <div className="noise absolute inset-0" />
 

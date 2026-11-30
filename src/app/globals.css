@@ -85,6 +85,40 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
+   Lenis — płynne przewijanie
+   ───────────────────────────────────────────────────────────────────────── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
    Layout + typography helpers
    ───────────────────────────────────────────────────────────────────────── */
 .container-page {
@@ -340,6 +374,11 @@
     --reveal-scale: 0.96;
   }
 
+  .js [data-reveal="blur"] {
+    --reveal-y: 18px;
+    --reveal-blur: 10px;
+  }
+
   .js .process-line {
     transform: scaleX(0);
   }
@@ -422,6 +461,22 @@
 
 .nav-link[aria-current="true"] .nav-label {
   animation: nav-tab-in 0.5s var(--ease-out) both;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Scroll FX — parallax i wygaszanie hero
+   ───────────────────────────────────────────────────────────────────────── */
+[data-parallax] {
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+[data-hero-scroll] {
+  opacity: calc(1 - var(--hero-scroll, 0) * 0.45);
+  transform: translate3d(0, calc(var(--hero-scroll, 0) * 2rem), 0)
+    scale(calc(1 - var(--hero-scroll, 0) * 0.015));
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -943,6 +998,15 @@ textarea.field {
 
   [data-reveal],
   .hero-fade {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  [data-parallax] {
+    transform: none !important;
+  }
+
+  [data-hero-scroll] {
     opacity: 1 !important;
     transform: none !important;
   }

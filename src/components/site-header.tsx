@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contact, navLinks } from "../lib/content";
+import { setScrollLocked } from "../lib/scroll";
 import { cn } from "../lib/utils";
 import { ArrowUpRightIcon, MenuToggle } from "./icons";
 
@@ -131,7 +132,7 @@ export function SiteHeader() {
     if (dialog && !dialog.open) {
       dialog.showModal();
     }
-    document.documentElement.classList.add("overflow-hidden");
+    setScrollLocked(true);
     window.requestAnimationFrame(() => closeButtonRef.current?.focus());
   };
 
@@ -167,7 +168,7 @@ export function SiteHeader() {
 
   const onMenuClose = () => {
     setMenuOpen(false);
-    document.documentElement.classList.remove("overflow-hidden");
+    setScrollLocked(false);
   };
 
   // Klik w tło (sam element dialogu) zamyka menu.
@@ -192,7 +193,7 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   useEffect(() => {
-    return () => document.documentElement.classList.remove("overflow-hidden");
+    return () => setScrollLocked(false);
   }, []);
 
   return (

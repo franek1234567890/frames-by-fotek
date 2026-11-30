@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { scrollToTop as smoothScrollToTop } from "../lib/scroll";
 import { ArrowUpIcon } from "./icons";
-
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -30,27 +29,10 @@ export function BackToTop() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollToTop = () => {
-    const start = window.scrollY;
-    const duration = 800;
-    const startTime = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const t = Math.min(elapsed / duration, 1);
-      const eased = easeOutCubic(t);
-      window.scrollTo(0, start * (1 - eased));
-
-      if (t < 1) requestAnimationFrame(tick);
-    };
-
-    requestAnimationFrame(tick);
-  };
-
   return (
     <button
       type="button"
-      onClick={scrollToTop}
+      onClick={smoothScrollToTop}
       aria-label="Powrót na górę strony"
       className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-bg/70 text-muted backdrop-blur-lg transition-all duration-500 hover:border-accent hover:text-accent focus-visible:outline-accent"
       style={{

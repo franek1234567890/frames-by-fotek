@@ -35,7 +35,7 @@ export function SectionHeading({
 
       <h2
         className="display mt-5 max-w-4xl text-[clamp(2.4rem,6vw,4.75rem)]"
-        data-reveal
+        data-reveal="blur"
         style={revealDelay(60)}
       >
         {title}

@@ -5,6 +5,8 @@ import "./globals.css";
 import { MotionProvider, ScrollProgress } from "../components/motion";
 import { CursorFollower } from "../components/cursor-follower";
 import { BackToTop } from "../components/back-to-top";
+import { ScrollFX } from "../components/scroll-fx";
+import { SmoothScroll } from "../components/smooth-scroll";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -85,6 +87,8 @@ export default function RootLayout({
         />
 
         <MotionProvider />
+        <SmoothScroll />
+        <ScrollFX />
         <ScrollProgress />
         <CursorFollower />
         <BackToTop />
