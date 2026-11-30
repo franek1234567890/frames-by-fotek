@@ -386,6 +386,45 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
+   Nawigacja — animowane przełączanie zakładek
+   ───────────────────────────────────────────────────────────────────────── */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 1px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 14px rgba(167, 139, 250, 0.55);
+  pointer-events: none;
+  transition:
+    transform 0.5s var(--ease-out),
+    width 0.5s var(--ease-out),
+    opacity 0.25s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+  will-change: transform, width;
+}
+
+.nav-indicator[data-state="hover"] {
+  background: rgba(244, 244, 245, 0.4);
+  box-shadow: none;
+}
+
+.nav-label {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.nav-link:hover .nav-label {
+  transform: translateY(-1px);
+}
+
+.nav-link[aria-current="true"] .nav-label {
+  animation: nav-tab-in 0.5s var(--ease-out) both;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
    Hero
    ───────────────────────────────────────────────────────────────────────── */
 .hero-line {
@@ -822,6 +861,19 @@ textarea.field {
   }
 }
 
+@keyframes nav-tab-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(5px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
 @keyframes progress-bar {
   from {
     width: 0%;
@@ -919,6 +971,14 @@ textarea.field {
   .slide-in {
     transform: translateX(0) !important;
     opacity: 1 !important;
+    animation: none !important;
+  }
+
+  .nav-indicator {
+    transition: none !important;
+  }
+
+  .nav-link[aria-current="true"] .nav-label {
     animation: none !important;
   }
 }

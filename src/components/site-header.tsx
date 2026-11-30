@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { contact, navLinks } from "../lib/content";
 import { cn } from "../lib/utils";
 import { ArrowUpRightIcon, MenuToggle } from "./icons";
@@ -12,6 +12,80 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Animowany wskaźnik zakładek w nawigacji desktopowej.
+  // Mierzymy pozycję aktywnego (lub podświetlonego) linku i przesuwamy
+  // jedną wspólną linię — zamiast osobnych podkreśleń, które tylko gasną.
+  const navRef = useRef<HTMLElement>(null);
+  const navLinkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
+  const indicatorTargetRef = useRef("");
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [indicator, setIndicator] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  } | null>(null);
+
+  const measureIndicator = useCallback(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    const target = indicatorTargetRef.current;
+    const index = navLinks.findIndex((link) => link.href === target);
+    const element = index >= 0 ? navLinkRefs.current[index] : null;
+
+    if (!element) {
+      setIndicator((previous) =>
+        previous && previous.visible ? { ...previous, visible: false } : previous,
+      );
+      return;
+    }
+
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = element.getBoundingClientRect();
+    const left = linkRect.left - navRect.left;
+    const width = linkRect.width;
+
+    setIndicator((previous) => {
+      const samePosition =
+        previous !== null &&
+        Math.abs(previous.left - left) < 0.5 &&
+        Math.abs(previous.width - width) < 0.5;
+
+      if (samePosition && previous.visible) return previous;
+      return { left, width, visible: true };
+    });
+  }, []);
+
+  // Nowy cel (zmiana aktywnej sekcji albo hover) — mierzymy od razu po
+  // commicie, żeby wskaźnik ruszył w tej samej klatce co zmiana zakładki.
+  useEffect(() => {
+    indicatorTargetRef.current = hoveredHref ?? active;
+    measureIndicator();
+  }, [active, hoveredHref, measureIndicator]);
+
+  // Ponowny pomiar przy zmianie rozmiaru, po wczytaniu fontów i na resize.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    let cancelled = false;
+    const remeasure = () => {
+      if (!cancelled) measureIndicator();
+    };
+
+    const observer =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(remeasure) : null;
+    observer?.observe(nav);
+    window.addEventListener("resize", remeasure);
+    document.fonts?.ready.then(remeasure).catch(() => {});
+
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+      window.removeEventListener("resize", remeasure);
+    };
+  }, [measureIndicator]);
 
   // Delikatna zmiana tła nagłówka po opuszczeniu góry strony.
   // UWAGA: nigdy nie sterujemy tym stanem otwieraniem menu — to był błąd,
@@ -148,31 +222,46 @@ export function SiteHeader() {
         </a>
 
         <nav
+          ref={navRef}
           aria-label="Nawigacja główna"
-          className="hidden items-center gap-7 lg:flex"
+          className="relative hidden items-center gap-7 lg:flex"
+          onMouseLeave={() => setHoveredHref(null)}
+          onBlur={(event) => {
+            const next = event.relatedTarget;
+            if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
+              setHoveredHref(null);
+            }
+          }}
         >
-          {navLinks.map((link) => {
+          <span
+            aria-hidden="true"
+            className="nav-indicator"
+            data-state={hoveredHref && hoveredHref !== active ? "hover" : "active"}
+            style={{
+              transform: `translate3d(${indicator?.left ?? 0}px, 0, 0)`,
+              width: indicator ? `${indicator.width}px` : 0,
+              opacity: indicator?.visible ? 1 : 0,
+            }}
+          />
+
+          {navLinks.map((link, index) => {
             const isActive = active === link.href;
             return (
               <a
                 key={link.href}
+                ref={(node) => {
+                  navLinkRefs.current[index] = node;
+                }}
                 href={link.href}
                 aria-current={isActive ? "true" : undefined}
+                onMouseEnter={() => setHoveredHref(link.href)}
+                onFocus={() => setHoveredHref(link.href)}
                 className={cn(
-                  "group relative py-2 text-[11px] font-medium uppercase tracking-[.14em] transition-colors duration-200",
+                  "nav-link group relative z-10 py-2 text-[11px] font-medium uppercase tracking-[.14em] transition-colors duration-300",
                   isActive ? "text-fg" : "text-muted hover:text-fg",
                 )}
               >
-                {link.label}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "absolute inset-x-0 -bottom-0.5 h-px origin-left bg-accent transition-transform duration-300",
-                    isActive
-                      ? "scale-x-100"
-                      : "scale-x-0 group-hover:scale-x-100",
-                  )}
-                />
+                <span className="nav-label">{link.label}</span>
               </a>
             );
           })}
@@ -225,29 +314,54 @@ export function SiteHeader() {
 
           <nav className="flex-1 overflow-y-auto px-6 py-8">
             <ul className="flex flex-col">
-              {navLinks.map((link, index) => (
-                <li
-                  key={link.href}
-                  className="menu-link border-b border-line"
-                  style={{ "--i": index } as CSSProperties}
-                >
-                  <a
-                    href={link.href}
-                    onClick={closeMenu}
-                    className="group flex items-center justify-between gap-4 py-5"
+              {navLinks.map((link, index) => {
+                const isActive = active === link.href;
+                return (
+                  <li
+                    key={link.href}
+                    className="menu-link border-b border-line"
+                    style={{ "--i": index } as CSSProperties}
                   >
-                    <span className="flex items-baseline gap-4">
-                      <span className="font-mono text-[10px] text-faint">
-                        0{index + 1}
+                    <a
+                      href={link.href}
+                      onClick={closeMenu}
+                      aria-current={isActive ? "true" : undefined}
+                      className="group flex items-center justify-between gap-4 py-5"
+                    >
+                      <span className="flex items-baseline gap-4">
+                        <span
+                          className={cn(
+                            "font-mono text-[10px] transition-colors duration-300",
+                            isActive ? "text-accent" : "text-faint",
+                          )}
+                        >
+                          0{index + 1}
+                        </span>
+                        <span
+                          className={cn(
+                            "text-[clamp(1.75rem,7vw,2.6rem)] font-medium tracking-[-.04em] transition-colors duration-300 group-hover:text-accent",
+                            isActive ? "text-accent" : "text-fg",
+                          )}
+                        >
+                          {link.label}
+                        </span>
                       </span>
-                      <span className="text-[clamp(1.75rem,7vw,2.6rem)] font-medium tracking-[-.04em] text-fg transition-colors group-hover:text-accent">
-                        {link.label}
+                      <span className="flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "h-1.5 w-1.5 rounded-full bg-accent transition-all duration-300",
+                            isActive
+                              ? "scale-100 opacity-100"
+                              : "scale-0 opacity-0",
+                          )}
+                        />
+                        <ArrowUpRightIcon className="h-5 w-5 shrink-0 text-faint transition-all duration-200 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
                       </span>
-                    </span>
-                    <ArrowUpRightIcon className="h-5 w-5 shrink-0 text-faint transition-all duration-200 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
-                  </a>
-                </li>
-              ))}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
 
             <div className="mt-10 space-y-6">
