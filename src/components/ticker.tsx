@@ -14,6 +14,9 @@ const words = [
   "Finishing",
 ];
 
+// Kilka powtórzeń zestawu, żeby pętla nie pokazywała pustki na ultrawide / 4K.
+const loopWords = Array.from({ length: 6 }, () => words).flat();
+
 export function Ticker() {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -52,21 +55,28 @@ export function Ticker() {
         transition:
           "transform 1.2s cubic-bezier(.16,1,.3,1), opacity 1.2s cubic-bezier(.16,1,.3,1)",
       }}
-      className="border-y border-line bg-bg-soft py-4 will-change-transform"
+      className="bg-bg-soft py-5 will-change-transform"
     >
-      <Marquee duration={34}>
-        {words.map((word) => (
-          <span key={word} className="flex items-center gap-6">
-            <span className="font-mono text-[10px] uppercase tracking-[.22em] text-muted">
-              {word}
-            </span>
+      <p className="sr-only">
+        Montaż, kolor, motion design, reels, shorts, social media, dźwięk
+        i finishing.
+      </p>
+
+      <div aria-hidden="true">
+        <Marquee duration={30}>
+          {loopWords.map((word, index) => (
             <span
-              aria-hidden="true"
-              className="h-1 w-1 rounded-full bg-accent"
-            />
-          </span>
-        ))}
-      </Marquee>
+              key={`${word}-${index}`}
+              className="flex items-center gap-6"
+            >
+              <span className="font-mono text-[10px] uppercase tracking-[.22em] text-muted">
+                {word}
+              </span>
+              <span className="h-1 w-1 rounded-full bg-accent" />
+            </span>
+          ))}
+        </Marquee>
+      </div>
     </div>
   );
 }

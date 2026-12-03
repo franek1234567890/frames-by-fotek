@@ -4,7 +4,7 @@ export function Manifesto() {
   return (
     <section
       id="manifest"
-      className="relative overflow-hidden border-y border-line py-24 md:py-36"
+      className="relative overflow-hidden py-24 md:py-36"
     >
       <div
         aria-hidden="true"
@@ -46,18 +46,17 @@ export function Manifesto() {
         </blockquote>
 
         <div
-          className="mt-10 flex items-center gap-4"
+          className="mt-10"
           data-reveal="fade"
           style={revealDelay(300)}
         >
-          <span aria-hidden="true" className="h-px w-12 bg-accent" />
           <p className="eyebrow">Franek — FRAMES BY FOTEK</p>
         </div>
       </div>
 
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 right-0 select-none font-mono text-[16rem] leading-none tracking-[-.1em] text-white/[.025] sm:text-[22rem]"
+        className="pointer-events-none absolute -bottom-16 right-0 select-none font-mono text-[16rem] leading-none tracking-[-.1em] text-default/[.03] sm:text-[22rem]"
       >
         FF
       </span>

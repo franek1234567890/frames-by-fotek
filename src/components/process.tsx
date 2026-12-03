@@ -1,5 +1,6 @@
 import { process } from "../lib/content";
 import { revealDelay } from "../lib/utils";
+import { Surface } from "@heroui/react";
 import { SectionHeading } from "./section-heading";
 
 export function Process() {
@@ -28,17 +29,6 @@ export function Process() {
         </div>
 
         <div className="relative mt-16" data-reveal="fade">
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-5 hidden h-px bg-line lg:block"
-          >
-            <div className="process-line h-px w-full bg-accent" />
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 left-5 top-0 w-px bg-line lg:hidden"
-          />
-
           <ol className="relative grid gap-8 lg:grid-cols-5 lg:gap-6">
             {process.map((item, index) => (
               <li
@@ -47,9 +37,9 @@ export function Process() {
                 style={revealDelay(index * 90)}
                 className="relative pl-14 lg:pl-0"
               >
-                <span className="absolute left-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-bg font-mono text-[10px] tracking-[.08em] text-accent lg:relative lg:mb-6">
-                  {item.step}
-                </span>
+                <Surface variant="default" className="absolute left-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-full lg:relative lg:mb-6">
+                  <span className="font-mono text-[10px] tracking-[.08em] text-accent">{item.step}</span>
+                </Surface>
                 <h3 className="text-base font-medium tracking-[-.02em] text-fg">
                   {item.title}
                 </h3>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@heroui/styles";
 
 /* ─────────────────────────────────────────────────────────────────────────
    Design tokens
@@ -33,6 +34,53 @@
     "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo,
     monospace;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   HeroUI semantic variable overrides (dark mode only)
+   ───────────────────────────────────────────────────────────────────────── */
+:root {
+  --background: #07070a;
+  --background-secondary: #0b0b10;
+  --background-tertiary: #111117;
+  --background-inverse: #f4f4f5;
+  --foreground: #f4f4f5;
+  --surface: #111117;
+  --surface-foreground: #f4f4f5;
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --surface-secondary: #15151d;
+  --surface-secondary-foreground: #f4f4f5;
+  --surface-tertiary: #15151d;
+  --surface-tertiary-foreground: #f4f4f5;
+  --overlay: #15151d;
+  --overlay-foreground: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #a78bfa;
+  --accent-foreground: #140b2e;
+  --accent-hover: #7c3aed;
+  --accent-soft: rgba(167, 139, 250, 0.12);
+  --accent-soft-foreground: #c4b5fd;
+  --accent-soft-hover: rgba(167, 139, 250, 0.16);
+  --default: rgba(255, 255, 255, 0.08);
+  --default-foreground: #f4f4f5;
+  --default-hover: rgba(255, 255, 255, 0.12);
+  --default-soft: rgba(255, 255, 255, 0.04);
+  --default-soft-foreground: #a1a1aa;
+  --default-soft-hover: rgba(255, 255, 255, 0.06);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-secondary: rgba(255, 255, 255, 0.16);
+  --separator: rgba(255, 255, 255, 0.08);
+  --focus: #a78bfa;
+  --link: #f4f4f5;
+  --backdrop: rgba(4, 4, 7, 0.8);
+  --field-background: rgba(255, 255, 255, 0.045);
+  --field-foreground: #f4f4f5;
+  --field-placeholder: #6f6f7c;
+  --field-border: transparent;
+  --field-border-hover: rgba(255, 255, 255, 0.12);
+  --field-border-focus: #a78bfa;
+  --field-hover: rgba(255, 255, 255, 0.065);
+  --field-focus: rgba(167, 139, 250, 0.1);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

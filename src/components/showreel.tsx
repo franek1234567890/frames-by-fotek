@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { Button, Modal } from "@heroui/react";
 import { cn } from "../lib/utils";
-import { CloseIcon, PauseIcon, PlayIcon } from "./icons";
+import { PauseIcon, PlayIcon } from "./icons";
 
 type Scene = {
   id: string;
@@ -184,27 +185,18 @@ export function Showreel({
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [scene, setScene] = useState(0);
-  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const openDialog = () => {
     setScene(0);
     setPlaying(true);
     setOpen(true);
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    document.documentElement.classList.add("overflow-hidden");
   };
 
-  const closeDialog = () => {
-    const dialog = dialogRef.current;
-    if (dialog?.open) dialog.close();
-    else setOpen(false);
-  };
-
-  const onDialogClose = () => {
-    setOpen(false);
-    setPlaying(false);
-    document.documentElement.classList.remove("overflow-hidden");
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (!isOpen) {
+      setPlaying(false);
+    }
   };
 
   // Autoplay scen.
@@ -239,186 +231,160 @@ export function Showreel({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  // Klik w tło zamyka dialog.
-  useEffect(() => {
-    if (!open) return;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target === dialog) dialog.close();
-    };
-
-    dialog.addEventListener("click", handleBackdropClick);
-    return () => dialog.removeEventListener("click", handleBackdropClick);
-  }, [open]);
-
-  useEffect(() => {
-    return () => document.documentElement.classList.remove("overflow-hidden");
-  }, []);
-
   return (
     <>
-      <button
-        type="button"
-        onClick={openDialog}
-        aria-haspopup="dialog"
-        aria-label={iconOnly ? "Odtwórz showreel 2026" : undefined}
-        className={cn(
-          iconOnly
-            ? "group flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-white/50 hover:bg-black/60"
-            : "btn btn-ghost group",
-          className,
-        )}
-      >
-        {iconOnly ? (
-          <PlayIcon className="ml-0.5 h-4 w-4" />
-        ) : (
-          <>
-            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-current/30">
-              <PlayIcon className="ml-0.5 h-2.5 w-2.5" />
-            </span>
-            {label}
-          </>
-        )}
-      </button>
-
-      <dialog
-        ref={dialogRef}
-        className="modal"
-        aria-labelledby="showreel-title"
-        onClose={onDialogClose}
-      >
-        <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-line font-mono text-[9px] text-fg">
-              F/F
-            </span>
-            <div>
-              <h2
-                id="showreel-title"
-                className="text-[12px] font-medium tracking-[.08em] text-fg"
-              >
-                SHOWREEL / 2026
-              </h2>
-              <p className="font-mono text-[9px] uppercase tracking-[.2em] text-faint">
-                Koncepcja motion
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={closeDialog}
-            aria-label="Zamknij showreel"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-fg"
-          >
-            <CloseIcon className="h-4 w-4" />
-          </button>
-        </div>
-
+      {iconOnly ? (
         <button
           type="button"
-          onClick={() => setPlaying((previous) => !previous)}
-          aria-label={playing ? "Pauza showreelu" : "Odtwórz showreel"}
-          className="group relative block aspect-video w-full overflow-hidden bg-bg text-left"
+          onClick={openDialog}
+          aria-haspopup="dialog"
+          aria-label="Odtwórz showreel 2026"
+          className={cn(
+            "group flex h-12 w-12 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-all duration-300 hover:scale-105 hover:bg-black/75",
+            className,
+          )}
         >
-          {scenes.map((item, index) => (
-            <div
-              key={item.id}
-              className="reel-scene absolute inset-0 transition-opacity duration-700"
-              data-active={index === scene ? "true" : "false"}
-              aria-hidden={index !== scene}
-            >
-              <SceneArt scene={item} />
-              <div
-                key={`${item.id}-${index === scene ? "active" : "idle"}`}
-                className="absolute inset-x-0 bottom-0 p-5 sm:p-8"
-              >
-                <p className="eyebrow text-white/60">
-                  {item.subtitle} / {String(index + 1).padStart(2, "0")}
-                </p>
-                <h3 className="reel-title mt-2 text-[clamp(2.5rem,8vw,5.5rem)] font-medium leading-[.9] tracking-[-.05em] text-white">
-                  {item.title}
-                </h3>
-                <div
-                  className="reel-line mt-4 h-px w-24"
-                  style={{ background: item.accent }}
-                />
-              </div>
-              <span className="absolute right-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-white/50 sm:right-8 sm:top-8">
-                {item.timecode}
-              </span>
-            </div>
-          ))}
-
-          <div
-            className={cn(
-              "absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300",
-              playing ? "opacity-0 group-hover:opacity-100" : "opacity-100",
-            )}
-          >
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-black/40 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
-              {playing ? (
-                <PauseIcon className="h-5 w-5" />
-              ) : (
-                <PlayIcon className="ml-1 h-6 w-6" />
-              )}
-            </span>
-          </div>
+          <PlayIcon className="ml-0.5 h-4 w-4" />
         </button>
-
-        <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setPlaying((previous) => !previous)}
-              aria-label={playing ? "Pauza" : "Odtwórz"}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-fg transition-colors hover:border-accent hover:text-accent"
-            >
-              {playing ? (
-                <PauseIcon className="h-3.5 w-3.5" />
-              ) : (
-                <PlayIcon className="ml-0.5 h-3.5 w-3.5" />
-              )}
-            </button>
-            <span className="font-mono text-[10px] tracking-[.16em] text-muted">
-              {String(scene + 1).padStart(2, "0")} /{" "}
-              {String(scenes.length).padStart(2, "0")}
-            </span>
-          </div>
-
-          <div className="flex flex-1 items-center gap-1.5 sm:mx-8">
-            {scenes.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setScene(index)}
-                aria-label={`Scena ${index + 1}: ${item.title}`}
-                className="group relative h-4 flex-1"
-              >
-                <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded-full bg-white/15">
-                  {index < scene ? (
-                    <span className="block h-full w-full bg-accent" />
-                  ) : index === scene ? (
-                    <span
-                      key={scene}
-                      className="block h-full bg-accent"
-                      style={{
-                        animation: `progress-bar ${SCENE_DURATION}ms linear forwards`,
-                        animationPlayState: playing ? "running" : "paused",
-                      }}
-                    />
-                  ) : null}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <span className="hidden font-mono text-[9px] uppercase tracking-[.2em] text-faint sm:block">
-            SPACJA / ← →
+      ) : (
+        <Button variant="ghost" onPress={openDialog} className={className}>
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-current/10">
+            <PlayIcon className="ml-0.5 h-2.5 w-2.5" />
           </span>
-        </div>
-      </dialog>
+          {label}
+        </Button>
+      )}
+
+      <Modal isOpen={open} onOpenChange={handleOpenChange}>
+        <Modal.Backdrop>
+          <Modal.Container size="cover">
+            <Modal.Dialog className="overflow-hidden">
+              <div className="flex items-center justify-between px-5 py-4 sm:px-6">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[.06] font-mono text-[9px] text-fg">
+                    F/F
+                  </span>
+                  <div>
+                    <h2
+                      id="showreel-title"
+                      className="text-[12px] font-medium tracking-[.08em] text-fg"
+                    >
+                      SHOWREEL / 2026
+                    </h2>
+                    <p className="font-mono text-[9px] uppercase tracking-[.2em] text-faint">
+                      Koncepcja motion
+                    </p>
+                  </div>
+                </div>
+                <Modal.CloseTrigger />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setPlaying((previous) => !previous)}
+                aria-label={playing ? "Pauza showreelu" : "Odtwórz showreel"}
+                className="group relative block aspect-video w-full overflow-hidden bg-bg text-left"
+              >
+                {scenes.map((item, index) => (
+                  <div
+                    key={item.id}
+                    className="reel-scene absolute inset-0 transition-opacity duration-700"
+                    data-active={index === scene ? "true" : "false"}
+                    aria-hidden={index !== scene}
+                  >
+                    <SceneArt scene={item} />
+                    <div
+                      key={`${item.id}-${index === scene ? "active" : "idle"}`}
+                      className="absolute inset-x-0 bottom-0 p-5 sm:p-8"
+                    >
+                      <p className="eyebrow text-white/60">
+                        {item.subtitle} / {String(index + 1).padStart(2, "0")}
+                      </p>
+                      <h3 className="reel-title mt-2 text-[clamp(2.5rem,8vw,5.5rem)] font-medium leading-[.9] tracking-[-.05em] text-white">
+                        {item.title}
+                      </h3>
+                      <div
+                        className="reel-line mt-4 h-px w-24"
+                        style={{ background: item.accent }}
+                      />
+                    </div>
+                    <span className="absolute right-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-white/50 sm:right-8 sm:top-8">
+                      {item.timecode}
+                    </span>
+                  </div>
+                ))}
+
+                <div
+                  className={cn(
+                    "absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-300",
+                    playing ? "opacity-0 group-hover:opacity-100" : "opacity-100",
+                  )}
+                >
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-transform duration-300 group-hover:scale-105">
+                    {playing ? (
+                      <PauseIcon className="h-5 w-5" />
+                    ) : (
+                      <PlayIcon className="ml-1 h-6 w-6" />
+                    )}
+                  </span>
+                </div>
+              </button>
+
+              <div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPlaying((previous) => !previous)}
+                    aria-label={playing ? "Pauza" : "Odtwórz"}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/[.06] text-fg transition-colors hover:bg-accent/20 hover:text-accent"
+                  >
+                    {playing ? (
+                      <PauseIcon className="h-3.5 w-3.5" />
+                    ) : (
+                      <PlayIcon className="ml-0.5 h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  <span className="font-mono text-[10px] tracking-[.16em] text-muted">
+                    {String(scene + 1).padStart(2, "0")} /{" "}
+                    {String(scenes.length).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <div className="flex flex-1 items-center gap-1.5 sm:mx-8">
+                  {scenes.map((item, index) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setScene(index)}
+                      aria-label={`Scena ${index + 1}: ${item.title}`}
+                      className="group relative h-4 flex-1"
+                    >
+                      <span className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 overflow-hidden rounded-full bg-white/15">
+                        {index < scene ? (
+                          <span className="block h-full w-full bg-accent" />
+                        ) : index === scene ? (
+                          <span
+                            key={scene}
+                            className="block h-full bg-accent"
+                            style={{
+                              animation: `progress-bar ${SCENE_DURATION}ms linear forwards`,
+                              animationPlayState: playing ? "running" : "paused",
+                            }}
+                          />
+                        ) : null}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+
+                <span className="hidden font-mono text-[9px] uppercase tracking-[.2em] text-faint sm:block">
+                  SPACJA / ← →
+                </span>
+              </div>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
     </>
   );
 }
