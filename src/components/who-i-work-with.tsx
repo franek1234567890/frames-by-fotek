@@ -1,9 +1,14 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import { whoIWorkWith } from "../lib/content";
 import { revealDelay } from "../lib/utils";
+import { Button, Surface } from "@heroui/react";
 import { ArrowUpRightIcon } from "./icons";
 import { SectionHeading } from "./section-heading";
 
 export function WhoIWorkWith() {
+  const router = useRouter();
   return (
     <section id="dla-kogo" className="section section-soft">
       <div className="container-page">
@@ -26,20 +31,19 @@ export function WhoIWorkWith() {
               data-reveal="fade"
               style={revealDelay(200)}
             >
-              <a href="#kontakt" className="btn btn-ghost group">
+              <Button variant="ghost" onPress={() => router.push("#kontakt")}>
                 Sprawdźmy, czy to Ty
-                <ArrowUpRightIcon className="btn-arrow h-4 w-4" />
-              </a>
+                <ArrowUpRightIcon className="size-4" />
+              </Button>
             </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             {whoIWorkWith.map((item, index) => (
-              <article
-                key={item.title}
+              <Surface key={item.title} variant="default"
+                className="group relative flex min-h-[15rem] flex-col justify-between overflow-hidden p-6"
                 data-reveal
                 style={revealDelay(index * 80)}
-                className="group relative flex min-h-[15rem] flex-col justify-between overflow-hidden rounded-lg border border-line bg-bg/40 p-6 transition-colors duration-500 hover:border-line-strong hover:bg-surface/70"
               >
                 <span
                   aria-hidden="true"
@@ -63,7 +67,7 @@ export function WhoIWorkWith() {
                     {item.description}
                   </p>
                 </div>
-              </article>
+              </Surface>
             ))}
           </div>
         </div>
