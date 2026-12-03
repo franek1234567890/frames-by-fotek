@@ -35,18 +35,18 @@ export function SiteFooter() {
   const year = 2026;
 
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-bg-soft">
+    <footer className="relative overflow-hidden bg-bg-soft">
       <div className="noise absolute inset-0" />
 
       <div className="container-page relative py-16">
-        <div className="flex flex-col justify-between gap-12 border-b border-line pb-12 lg:flex-row lg:gap-16">
+        <div className="flex flex-col justify-between gap-12 pb-8 lg:flex-row lg:gap-16">
           <div className="max-w-sm">
             <a
               href="#hero"
               className="inline-flex items-center gap-3"
               aria-label="FRAMES BY FOTEK — początek strony"
             >
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface/60">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-surface/80">
                 <span className="font-mono text-[10px] font-semibold tracking-[-.08em] text-fg">
                   F/F
                 </span>
@@ -96,7 +96,7 @@ export function SiteFooter() {
           </a>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-line pt-6 font-mono text-[9px] uppercase tracking-[.16em] text-faint sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-4 font-mono text-[9px] uppercase tracking-[.16em] text-faint sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} FRAMES BY FOTEK. Wszystkie prawa zastrzeżone.</p>
 
           <div className="flex flex-wrap items-center gap-5">

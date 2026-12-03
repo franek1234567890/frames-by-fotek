@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-const REVEAL_DURATION = 1000;
-const REVEAL_EASING = "cubic-bezier(.16, 1, .3, 1)";
+const REVEAL_DURATION = 900;
+const REVEAL_EASING = "cubic-bezier(.22, 1, .36, 1)";
 
 /**
  * Animacje wejścia oparte o Web Animations API.
@@ -30,43 +30,27 @@ function animateReveal(element: HTMLElement) {
   const x = styles.getPropertyValue("--reveal-x").trim() || "0px";
   const y = styles.getPropertyValue("--reveal-y").trim() || "28px";
   const scale = styles.getPropertyValue("--reveal-scale").trim() || "1";
-  const blur = styles.getPropertyValue("--reveal-blur").trim();
   const delay = readNumber(styles, "--reveal-delay", 0);
 
-  const from: Keyframe = {
-    opacity: 0,
-    transform: `translate3d(${x}, ${y}, 0) scale(${scale})`,
-  };
-  const to: Keyframe = {
-    opacity: 1,
-    transform: "translate3d(0, 0, 0) scale(1)",
-  };
-
-  if (blur) {
-    from.filter = `blur(${blur})`;
-    to.filter = "blur(0px)";
-  }
-
-  element.animate([from, to], {
-    duration: REVEAL_DURATION,
-    delay,
-    easing: REVEAL_EASING,
-    fill: "both",
-  });
-
-  // Linia procesu rysuje się razem z wejściem sekcji.
-  const line = element.querySelector<HTMLElement>(".process-line");
-  if (line) {
-    line.animate(
-      [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+  element.animate(
+    [
       {
-        duration: 1500,
-        delay: 250,
-        easing: REVEAL_EASING,
-        fill: "both",
+        opacity: 0,
+        transform: `translate3d(${x}, ${y}, 0) scale(${scale})`,
       },
-    );
-  }
+      {
+        opacity: 1,
+        transform: "translate3d(0, 0, 0) scale(1)",
+      },
+    ],
+    {
+      duration: REVEAL_DURATION,
+      delay,
+      easing: REVEAL_EASING,
+      fill: "both",
+    },
+  );
+
 }
 
 /**
@@ -107,8 +91,8 @@ export function MotionProvider() {
         }
       },
       {
-        rootMargin: "0px 0px -8% 0px",
-        threshold: 0.1,
+        rootMargin: "0px 0px -6% 0px",
+        threshold: 0.12,
       },
     );
 

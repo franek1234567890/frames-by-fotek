@@ -1,5 +1,9 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import { stats, tools } from "../lib/content";
 import { revealDelay } from "../lib/utils";
+import { Button, Separator } from "@heroui/react";
 import { ArrowUpRightIcon } from "./icons";
 import { Counter } from "./motion";
 import { Marquee } from "./marquee";
@@ -7,7 +11,7 @@ import { SectionHeading } from "./section-heading";
 
 function PortraitCard() {
   return (
-    <div className="group relative aspect-[4/5] overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(120%_100%_at_30%_10%,#241a45_0%,#0d0b16_55%,#07070a_100%)]"
@@ -15,32 +19,31 @@ function PortraitCard() {
       <div className="grid-lines absolute inset-0 opacity-50" />
       <div className="noise absolute inset-0" />
 
-      <div className="absolute inset-5 border border-white/10" />
-      <div className="absolute inset-8 border border-white/5" />
-
-      <div className="absolute left-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-white/55">
+      <div className="absolute left-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-default-400">
         Franek / Editor
       </div>
-      <div className="absolute right-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-white/35">
+      <div className="absolute right-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-muted">
         PL
       </div>
 
       <div className="absolute left-1/2 top-1/2 flex h-44 w-44 -translate-x-1/2 -translate-y-1/2 items-center justify-center">
-        <div className="orbit absolute inset-0 rounded-full border border-dashed border-accent/30" />
-        <div className="absolute inset-6 rounded-full border border-white/10" />
-        <span className="font-mono text-[5.5rem] font-medium leading-none tracking-[-.14em] text-white/90">
+        <div
+          aria-hidden="true"
+          className="absolute inset-4 rounded-full bg-accent-strong/15 blur-2xl"
+        />
+        <span className="relative font-mono text-[5.5rem] font-medium leading-none tracking-[-.14em] text-foreground">
           FF
         </span>
       </div>
 
       <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[.2em] text-white/45">
+          <p className="font-mono text-[9px] uppercase tracking-[.2em] text-muted">
             Warszawa
           </p>
-          <p className="mt-1 text-sm text-white/85">Montaż / Kolor / Motion</p>
+          <p className="mt-1 text-sm text-foreground">Montaż / Kolor / Motion</p>
         </div>
-        <span className="font-mono text-[9px] uppercase tracking-[.2em] text-white/35">
+        <span className="font-mono text-[9px] uppercase tracking-[.2em] text-muted">
           24 FPS
         </span>
       </div>
@@ -54,6 +57,8 @@ function PortraitCard() {
 }
 
 export function About() {
+  const router = useRouter();
+
   return (
     <section id="o-mnie" className="section section-soft">
       <div className="container-page">
@@ -111,8 +116,10 @@ export function About() {
               ma kierunek.
             </p>
 
+            <Separator className="my-10" />
+
             <div
-              className="mt-10 grid grid-cols-3 gap-4 border-y border-line py-6"
+              className="grid grid-cols-3 gap-4"
               data-reveal
               style={revealDelay(180)}
             >
@@ -162,10 +169,10 @@ export function About() {
               </div>
 
               <div className="mt-8" data-reveal style={revealDelay(140)}>
-                <a href="#kontakt" className="btn btn-ghost group">
+                <Button variant="ghost" onPress={() => router.push("#kontakt")}>
                   Porozmawiajmy o projekcie
-                  <ArrowUpRightIcon className="btn-arrow h-4 w-4" />
-                </a>
+                  <ArrowUpRightIcon className="size-4" />
+                </Button>
               </div>
             </div>
           </div>

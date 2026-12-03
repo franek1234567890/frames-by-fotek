@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hero, stats } from "../lib/content";
+import { Button } from "@heroui/react";
 import { ArrowRightIcon } from "./icons";
 import { Counter } from "./motion";
 import { PosterArt } from "./poster-art";
@@ -111,8 +112,8 @@ function HeroMonitor() {
       />
 
       <div ref={frameRef} className="tilt-frame relative">
-        <div className="relative overflow-hidden rounded-xl border border-line-strong bg-surface shadow-[0_30px_90px_-30px_rgba(0,0,0,.9)]">
-          <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+        <div className="relative overflow-hidden rounded-2xl bg-surface">
+          <div className="flex items-center justify-between px-4 py-2.5">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-red-500/80" />
               <span className="font-mono text-[9px] tracking-[.18em] text-muted">
@@ -127,7 +128,7 @@ function HeroMonitor() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
             <div className="scanline" />
 
-            <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/15 bg-black/30 px-2.5 py-1 backdrop-blur">
+            <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-black/40 px-2.5 py-1 backdrop-blur">
               <span className="blink h-1.5 w-1.5 rounded-full bg-red-500" />
               <span className="font-mono text-[8px] tracking-[.2em] text-white/80">
                 REC
@@ -166,7 +167,7 @@ function HeroMonitor() {
             />
           </div>
 
-          <div className="flex items-center justify-between border-t border-line px-4 py-3">
+          <div className="flex items-center justify-between px-4 py-3">
             <span className="font-mono text-[9px] tracking-[.12em] text-muted">
               SHOWREEL / 2026
             </span>
@@ -177,7 +178,7 @@ function HeroMonitor() {
         </div>
       </div>
 
-      <div className="absolute -bottom-5 -left-4 z-10 hidden rounded-lg border border-line bg-bg/90 px-4 py-3 backdrop-blur sm:block">
+      <div className="absolute -bottom-5 -left-4 z-10 hidden rounded-xl bg-bg/90 px-4 py-3 backdrop-blur sm:block">
         <p className="font-mono text-[8px] uppercase tracking-[.2em] text-faint">
           Aktualnie
         </p>
@@ -197,21 +198,14 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-strong/15 blur-[130px]" data-parallax="0.16" />
-        <div className="absolute -right-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[130px]" data-parallax="-0.1" />
+        <div className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-strong/15 blur-[130px]" />
+        <div className="absolute -right-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[130px]" />
         <div className="grid-lines absolute inset-0 opacity-40" />
         <div className="noise absolute inset-0" />
-        <div className="absolute left-1/2 top-1/2 h-[70rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/[.04]" />
-        <div className="absolute left-1/2 top-1/2 h-[48rem] w-[48rem] -translate-x-1/2 -translate-y-1/2">
-          <div className="orbit h-full w-full rounded-full border border-dashed border-white/[.05]" />
-        </div>
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
-      <div
-        className="container-page relative flex min-h-[calc(100svh-72px)] flex-col justify-center py-16 sm:py-20"
-        data-hero-scroll
-      >
+      <div className="container-page relative flex min-h-[calc(100svh-72px)] flex-col justify-center py-16 sm:py-20">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
           <div>
             <div
@@ -249,15 +243,15 @@ export function Hero() {
               className="hero-fade mt-8 flex flex-col gap-3 sm:flex-row"
               style={{ animationDelay: "0.68s" }}
             >
-              <a href={hero.primaryCta.href} className="btn btn-primary group">
+              <Button variant="primary" onPress={() => window.location.href = hero.primaryCta.href}>
                 {hero.primaryCta.label}
-                <ArrowRightIcon className="btn-arrow h-4 w-4" />
-              </a>
+                <ArrowRightIcon className="size-4" />
+              </Button>
               <Showreel />
             </div>
 
             <div
-              className="hero-fade mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-6"
+              className="hero-fade mt-12 grid max-w-xl grid-cols-3 gap-4"
               style={{ animationDelay: "0.8s" }}
             >
               {stats.map((stat) => (
@@ -282,7 +276,7 @@ export function Hero() {
         </div>
 
         <div
-          className="hero-fade mt-14 flex items-center justify-between gap-6 border-t border-line pt-5"
+          className="hero-fade mt-14 flex items-center justify-between gap-6"
           style={{ animationDelay: "0.95s" }}
         >
           <span className="eyebrow">Przewiń, aby zobaczyć więcej</span>

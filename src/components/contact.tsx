@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { contact, services } from "../lib/content";
 import { revealDelay } from "../lib/utils";
+import { Button } from "@heroui/react";
 import { ArrowUpRightIcon } from "./icons";
 import { SectionHeading } from "./section-heading";
 
@@ -42,7 +43,6 @@ export function Contact() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-accent-strong/10 blur-[130px]"
-        data-parallax="0.12"
       />
       <div className="noise absolute inset-0" />
 
@@ -92,7 +92,7 @@ export function Contact() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-lg border border-line bg-bg/40 p-4">
+            <div className="flex items-center gap-3 rounded-xl bg-white/[.035] p-4">
               <span className="relative flex h-2.5 w-2.5 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -108,14 +108,11 @@ export function Contact() {
         <div data-reveal="right" style={revealDelay(120)}>
           <form
             onSubmit={handleSubmit}
-            className="rounded-xl border border-line bg-surface/60 p-6 shadow-[0_30px_80px_-40px_rgba(0,0,0,.9)] sm:p-8"
+            className="rounded-2xl bg-surface/55 p-6 sm:p-8"
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="name"
-                  className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted"
-                >
+                <label htmlFor="name" className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted">
                   Imię
                 </label>
                 <input
@@ -125,15 +122,12 @@ export function Contact() {
                   required
                   autoComplete="name"
                   placeholder="Jak się nazywasz?"
-                  className="field"
+                  className="w-full rounded-lg bg-field-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted outline-none transition-colors ring-1 ring-inset ring-border/50 hover:bg-field-hover focus:bg-field-focus focus:ring-accent/60"
                 />
               </div>
 
               <div>
-                <label
-                  htmlFor="email"
-                  className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted"
-                >
+                <label htmlFor="email" className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted">
                   E-mail
                 </label>
                 <input
@@ -143,16 +137,13 @@ export function Contact() {
                   required
                   autoComplete="email"
                   placeholder="twoj@email.pl"
-                  className="field"
+                  className="w-full rounded-lg bg-field-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted outline-none transition-colors ring-1 ring-inset ring-border/50 hover:bg-field-hover focus:bg-field-focus focus:ring-accent/60"
                 />
               </div>
             </div>
 
             <div className="mt-4">
-              <label
-                htmlFor="service"
-                className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted"
-              >
+              <label htmlFor="service" className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted">
                 Czego potrzebujesz?
               </label>
               <select
@@ -160,14 +151,7 @@ export function Contact() {
                 name="service"
                 required
                 defaultValue=""
-                className="field appearance-none pr-10"
-                style={{
-                  backgroundImage:
-                    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-                  backgroundRepeat: "no-repeat",
-                  backgroundPosition: "right 1rem center",
-                  backgroundSize: "12px",
-                }}
+                className="w-full rounded-lg bg-field-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted outline-none transition-colors ring-1 ring-inset ring-border/50 hover:bg-field-hover focus:bg-field-focus focus:ring-accent/60"
               >
                 <option value="" disabled>
                   Wybierz usługę
@@ -182,10 +166,7 @@ export function Contact() {
             </div>
 
             <div className="mt-4">
-              <label
-                htmlFor="project"
-                className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted"
-              >
+              <label htmlFor="project" className="mb-2 block font-mono text-[10px] uppercase tracking-[.16em] text-muted">
                 Opis projektu
               </label>
               <textarea
@@ -194,14 +175,14 @@ export function Contact() {
                 rows={4}
                 required
                 placeholder="Opisz pomysł, cel i termin. Im więcej konkretów, tym lepiej."
-                className="field resize-none"
+                className="w-full resize-none rounded-lg bg-field-background px-3 py-2.5 text-sm text-foreground placeholder:text-muted outline-none transition-colors ring-1 ring-inset ring-border/50 hover:bg-field-hover focus:bg-field-focus focus:ring-accent/60"
               />
             </div>
 
-            <button type="submit" className="btn btn-primary group mt-5 w-full">
+            <Button type="submit" variant="primary" fullWidth className="mt-5">
               Wyślij wiadomość
-              <ArrowUpRightIcon className="btn-arrow h-4 w-4" />
-            </button>
+              <ArrowUpRightIcon className="size-4" />
+            </Button>
 
             <p className="mt-3 text-center text-[10px] leading-relaxed text-faint">
               Wysyłając formularz, zgadzasz się na kontakt w sprawie projektu.
@@ -212,7 +193,7 @@ export function Contact() {
               {status === "sent" ? (
                 <div
                   role="status"
-                  className="mt-4 rounded-md border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm leading-relaxed text-emerald-200"
+                  className="mt-4 rounded-xl bg-emerald-400/10 p-4 text-sm leading-relaxed text-emerald-200"
                 >
                   Otworzyłem Twój program pocztowy. Jeśli się nie uruchomił,
                   napisz bezpośrednio na{" "}
