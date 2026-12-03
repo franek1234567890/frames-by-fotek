@@ -29,6 +29,7 @@ Thumbs.db
 # Logs
 npm-debug.log*
 npm-error.log*
+pnpm-debug.log*
 yarn-error.log*
 yarn-debug.log*
 
