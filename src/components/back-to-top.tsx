@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Button } from "@heroui/react";
 import { ArrowUpIcon } from "./icons";
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -48,11 +49,12 @@ export function BackToTop() {
   };
 
   return (
-    <button
-      type="button"
-      onClick={scrollToTop}
+    <Button
+      isIconOnly
       aria-label="Powrót na górę strony"
-      className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-bg/70 text-muted backdrop-blur-lg transition-all duration-500 hover:border-accent hover:text-accent focus-visible:outline-accent"
+      variant="secondary"
+      onPress={scrollToTop}
+      className="fixed bottom-6 right-6 z-50 backdrop-blur-lg"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0) scale(1)" : "translateY(16px) scale(0.9)",
@@ -82,6 +84,6 @@ export function BackToTop() {
         />
       </svg>
       <ArrowUpIcon className="h-4 w-4" />
-    </button>
+    </Button>
   );
 }

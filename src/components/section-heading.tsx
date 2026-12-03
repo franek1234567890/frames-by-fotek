@@ -28,8 +28,7 @@ export function SectionHeading({
         className="flex items-center gap-3"
         data-reveal="fade"
       >
-        <span className="eyebrow text-faint">{index}</span>
-        <span className="h-px w-10 bg-line" aria-hidden="true" />
+        <span className="eyebrow text-default-400">{index}</span>
         <span className="eyebrow text-accent">{label}</span>
       </div>
 

@@ -2,6 +2,7 @@ import { services } from "../lib/content";
 import { revealDelay } from "../lib/utils";
 import { ArrowUpRightIcon } from "./icons";
 import { SectionHeading } from "./section-heading";
+import { Chip } from "@heroui/react";
 import { ServiceIcon } from "./service-icon";
 import { SpotlightGrid } from "./spotlight-grid";
 
@@ -37,7 +38,7 @@ export function Services() {
               data-spotlight
               data-reveal
               style={revealDelay(index * 70)}
-              className="spotlight-card group relative flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-lg border border-line bg-surface/60 p-6 transition-colors duration-500 hover:border-line-strong"
+              className="spotlight-card group relative flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-2xl bg-surface/60 p-6 transition-colors duration-500 hover:bg-surface/90"
             >
               <div className="flex items-start justify-between gap-4">
                 <span className="font-mono text-[10px] tracking-[.18em] text-faint">
@@ -58,23 +59,19 @@ export function Services() {
                 </p>
                 <ul className="mt-5 flex flex-wrap gap-2">
                   {service.tags.map((tag) => (
-                    <li key={tag} className="chip">
-                      {tag}
+                    <li key={tag}>
+                      <Chip variant="soft" size="sm">{tag}</Chip>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 left-0 h-px w-0 bg-accent transition-all duration-700 group-hover:w-full"
-              />
             </article>
           ))}
         </SpotlightGrid>
 
         <div
-          className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-line pt-6 sm:flex-row sm:items-center"
+          className="mt-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
           data-reveal="fade"
           style={revealDelay(120)}
         >

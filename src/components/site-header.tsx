@@ -1,17 +1,17 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { contact, navLinks } from "../lib/content";
 import { cn } from "../lib/utils";
+import { Button, Drawer } from "@heroui/react";
 import { ArrowUpRightIcon, MenuToggle } from "./icons";
 
 export function SiteHeader() {
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDialogElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // Delikatna zmiana tła nagłówka po opuszczeniu góry strony.
   // UWAGA: nigdy nie sterujemy tym stanem otwieraniem menu — to był błąd,
@@ -51,83 +51,11 @@ export function SiteHeader() {
     return () => observer.disconnect();
   }, []);
 
-  const openMenu = () => {
-    setMenuOpen(true);
-    const dialog = menuRef.current;
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-    }
-    document.documentElement.classList.add("overflow-hidden");
-    window.requestAnimationFrame(() => closeButtonRef.current?.focus());
-  };
-
-  // Animowane zamykanie menu: dodaj klasę .closing (CSS odtwarza
-  // menu-out na każdym linku z odwróconym staggerem), czeka na koniec
-  // animacji i dopiero wywołuje dialog.close().
-  const closeMenu = () => {
-    const dialog = menuRef.current;
-    if (!dialog || !dialog.open) {
-      setMenuOpen(false);
-      return;
-    }
-
-    const links = dialog.querySelectorAll<HTMLElement>(".menu-link");
-    const count = links.length;
-
-    // Odwrócony indeks do staggera wyjścia.
-    links.forEach((link, index) => {
-      link.style.setProperty("--i-rev", String(count - 1 - index));
-    });
-
-    dialog.classList.add("closing");
-
-    // Czekamy na koniec najdłuższej animacji (ostatni link wychodzi).
-    const maxDelay = count > 0 ? count * 40 + 40 : 0;
-    const duration = 350 + maxDelay;
-
-    window.setTimeout(() => {
-      dialog.classList.remove("closing");
-      dialog.close();
-    }, duration);
-  };
-
-  const onMenuClose = () => {
-    setMenuOpen(false);
-    document.documentElement.classList.remove("overflow-hidden");
-  };
-
-  // Klik w tło (sam element dialogu) zamyka menu.
-  const handleBackdropClickRef = useRef<(event: MouseEvent) => void>(undefined);
-
-  useEffect(() => {
-    handleBackdropClickRef.current = (event: MouseEvent) => {
-      if (event.target === menuRef.current) closeMenu();
-    };
-  });
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const dialog = menuRef.current;
-    if (!dialog) return;
-
-    const handler = (event: MouseEvent) =>
-      handleBackdropClickRef.current?.(event);
-
-    dialog.addEventListener("click", handler);
-    return () => dialog.removeEventListener("click", handler);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    return () => document.documentElement.classList.remove("overflow-hidden");
-  }, []);
-
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
-        scrolled
-          ? "border-line bg-bg/80 backdrop-blur-xl"
-          : "border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter] duration-300",
+        scrolled ? "bg-bg/80 backdrop-blur-xl" : "bg-transparent",
       )}
     >
       <div className="container-page flex h-[72px] items-center justify-between gap-6">
@@ -136,7 +64,7 @@ export function SiteHeader() {
           className="group flex items-center gap-3"
           aria-label="FRAMES BY FOTEK — początek strony"
         >
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-md border border-line bg-surface/60 transition-colors group-hover:border-line-strong">
+          <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-surface/80 transition-colors group-hover:bg-surface">
             <span className="font-mono text-[10px] font-semibold tracking-[-.08em] text-fg">
               F/F
             </span>
@@ -179,103 +107,85 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <a
-            href="#kontakt"
-            className="btn btn-primary hidden h-9 px-4 text-[12px] sm:inline-flex"
-          >
+          <Button variant="primary" onPress={() => router.push("#kontakt")} size="sm" className="hidden sm:inline-flex">
             Napisz
-            <ArrowUpRightIcon className="btn-arrow h-3.5 w-3.5" />
-          </a>
+            <ArrowUpRightIcon className="size-3.5" />
+          </Button>
 
-          <button
-            type="button"
-            onClick={openMenu}
+          <Button
+            isIconOnly
+            variant="ghost"
             aria-label="Otwórz menu"
             aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-fg transition-colors hover:border-line-strong hover:bg-surface lg:hidden"
+            className="lg:hidden"
+            onPress={() => { setMenuOpen(true); document.documentElement.classList.add("overflow-hidden"); }}
           >
             <MenuToggle open={menuOpen} />
-          </button>
+          </Button>
         </div>
       </div>
 
-      <dialog
-        ref={menuRef}
-        id="mobile-menu"
-        className="menu-dialog"
-        aria-label="Menu główne"
-        onClose={onMenuClose}
-      >
-        <div className="flex h-full flex-col">
-          <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-line px-6">
-            <span className="text-[12px] font-medium tracking-[-.01em] text-fg">
-              FRAMES <span className="text-faint">BY</span> FOTEK
-            </span>
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={closeMenu}
-              aria-label="Zamknij menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-fg transition-colors hover:border-line-strong hover:bg-surface"
-            >
-              <MenuToggle open={true} />
-            </button>
-          </div>
+      <Drawer isOpen={menuOpen} onOpenChange={(open) => { setMenuOpen(open); if (!open) document.documentElement.classList.remove("overflow-hidden"); }}>
+        <Drawer.Backdrop>
+          <Drawer.Content placement="right" className="w-full max-w-full sm:max-w-md">
+            <Drawer.Dialog className="h-full">
+              <Drawer.Header>
+                <Drawer.Heading className="text-[12px] font-medium tracking-[-.01em]">
+                  FRAMES <span className="text-faint">BY</span> FOTEK
+                </Drawer.Heading>
+                <Drawer.CloseTrigger className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface/70 hover:bg-surface">
+                  <MenuToggle open={true} />
+                </Drawer.CloseTrigger>
+              </Drawer.Header>
+              <Drawer.Body className="overflow-y-auto px-6 py-8">
+                <nav className="flex flex-col gap-0">
+                  {navLinks.map((link, index) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => { setMenuOpen(false); document.documentElement.classList.remove("overflow-hidden"); }}
+                      className="group flex items-center justify-between gap-4 py-5 hover:text-accent"
+                    >
+                      <span className="flex items-baseline gap-4">
+                        <span className="font-mono text-[10px] text-faint">
+                          0{index + 1}
+                        </span>
+                        <span className="text-[clamp(1.75rem,7vw,2.6rem)] font-medium tracking-[-.04em] text-fg transition-colors group-hover:text-accent">
+                          {link.label}
+                        </span>
+                      </span>
+                      <ArrowUpRightIcon className="h-5 w-5 shrink-0 text-faint transition-all duration-200 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
+                    </a>
+                  ))}
+                </nav>
 
-          <nav className="flex-1 overflow-y-auto px-6 py-8">
-            <ul className="flex flex-col">
-              {navLinks.map((link, index) => (
-                <li
-                  key={link.href}
-                  className="menu-link border-b border-line"
-                  style={{ "--i": index } as CSSProperties}
-                >
-                  <a
-                    href={link.href}
-                    onClick={closeMenu}
-                    className="group flex items-center justify-between gap-4 py-5"
-                  >
-                    <span className="flex items-baseline gap-4">
-                      <span className="font-mono text-[10px] text-faint">
-                        0{index + 1}
-                      </span>
-                      <span className="text-[clamp(1.75rem,7vw,2.6rem)] font-medium tracking-[-.04em] text-fg transition-colors group-hover:text-accent">
-                        {link.label}
-                      </span>
+                <div className="mt-10 space-y-6">
+                  <div>
+                    <p className="eyebrow">Kontakt</p>
+                    <a
+                      href={`mailto:${contact.email}`}
+                      className="link-underline mt-2 inline-block text-lg text-fg"
+                    >
+                      {contact.email}
+                    </a>
+                  </div>
+
+                  <div className="flex items-center gap-2 text-xs text-muted">
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
                     </span>
-                    <ArrowUpRightIcon className="h-5 w-5 shrink-0 text-faint transition-all duration-200 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-10 space-y-6">
-              <div>
-                <p className="eyebrow">Kontakt</p>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="link-underline mt-2 inline-block text-lg text-fg"
-                >
-                  {contact.email}
-                </a>
-              </div>
-
-              <div className="flex items-center gap-2 text-xs text-muted">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                </span>
-                {contact.availability}
-              </div>
-            </div>
-          </nav>
-
-          <div className="shrink-0 border-t border-line px-6 py-5 font-mono text-[10px] uppercase tracking-[.2em] text-faint">
-            FRAMES BY FOTEK — MAKE EVERY FRAME MATTER.
-          </div>
-        </div>
-      </dialog>
+                    {contact.availability}
+                  </div>
+                </div>
+              </Drawer.Body>
+              <Drawer.Footer className="shrink-0 px-6 py-5 font-mono text-[10px] uppercase tracking-[.2em] text-faint">
+                FRAMES BY FOTEK — MAKE EVERY FRAME MATTER.
+              </Drawer.Footer>
+            </Drawer.Dialog>
+          </Drawer.Content>
+        </Drawer.Backdrop>
+      </Drawer>
     </header>
   );
 }

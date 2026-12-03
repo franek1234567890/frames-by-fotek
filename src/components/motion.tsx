@@ -51,19 +51,6 @@ function animateReveal(element: HTMLElement) {
     },
   );
 
-  // Linia procesu rysuje się razem z wejściem sekcji.
-  const line = element.querySelector<HTMLElement>(".process-line");
-  if (line) {
-    line.animate(
-      [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-      {
-        duration: 1500,
-        delay: 250,
-        easing: REVEAL_EASING,
-        fill: "both",
-      },
-    );
-  }
 }
 
 /**
