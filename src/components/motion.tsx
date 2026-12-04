@@ -47,13 +47,26 @@ function animateReveal(element: HTMLElement) {
     to.filter = "blur(0px)";
   }
 
-  element.animate([from, to], {
+  const animation = element.animate([from, to], {
     duration: REVEAL_DURATION,
     delay,
     easing: REVEAL_EASING,
     fill: "both",
   });
 
+  // Po zakończeniu zdejmujemy animację i stan wyjściowy z CSS. Bez tego
+  // `filter: blur(0px)` + `transform` zostają przypięte na stałe (przez
+  // `fill: "both"`), co trzyma tekst na warstwie z filtrem i wyłącza
+  // subpikselowe wygładzanie — nagłówki są wtedy trwale odrobinę miękkie.
+  // Najpierw atrybut (CSS przestaje ukrywać element), potem cancel — bez mignięcia.
+  animation.finished
+    .then(() => {
+      element.dataset.revealed = "";
+      animation.cancel();
+    })
+    .catch(() => {
+      // Animacja przerwana (np. element zniknął) — nie ma czego sprzątać.
+    });
 }
 
 /**
@@ -81,6 +94,8 @@ export function MotionProvider() {
 
     const reveal = (element: Element) => {
       if (!(element instanceof HTMLElement) || revealed.has(element)) return;
+      // Po HMR / ponownym montażu nie animujemy ponownie tego, co już widać.
+      if (element.hasAttribute("data-revealed")) return;
       revealed.add(element);
       animateReveal(element);
     };
