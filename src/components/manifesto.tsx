@@ -1,4 +1,5 @@
 import { revealDelay } from "../lib/utils";
+import { Parallax } from "./parallax";
 
 export function Manifesto() {
   return (
@@ -6,10 +7,9 @@ export function Manifesto() {
       id="manifest"
       className="relative overflow-hidden py-24 md:py-36"
     >
-      <div
-        aria-hidden="true"
+      <Parallax
+        speed={-0.14}
         className="absolute inset-0 bg-[radial-gradient(80%_80%_at_20%_20%,rgba(124,58,237,.10),transparent_60%)]"
-        data-parallax="-0.14"
       />
       <div className="noise absolute inset-0" />
 

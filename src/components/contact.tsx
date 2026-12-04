@@ -5,6 +5,7 @@ import { contact, services } from "../lib/content";
 import { revealDelay } from "../lib/utils";
 import { Button } from "@heroui/react";
 import { ArrowUpRightIcon } from "./icons";
+import { Parallax } from "./parallax";
 import { SectionHeading } from "./section-heading";
 
 export function Contact() {
@@ -40,10 +41,9 @@ export function Contact() {
 
   return (
     <section id="kontakt" className="section relative overflow-hidden">
-      <div
-        aria-hidden="true"
+      <Parallax
+        speed={0.12}
         className="pointer-events-none absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-accent-strong/10 blur-[130px]"
-        data-parallax="0.12"
       />
       <div className="noise absolute inset-0" />
 

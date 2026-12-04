@@ -160,62 +160,68 @@ export function Portfolio() {
         </p>
       </div>
 
-      <Modal isOpen={active !== null} onOpenChange={(isOpen) => { if (!isOpen) { setActive(null); document.documentElement.classList.remove("overflow-hidden"); } }}>
-        <Modal.Backdrop>
-          <Modal.Container size="cover">
-            <Modal.Dialog>
-              <Modal.CloseTrigger />
-              {active ? (
-                <div className="grid md:grid-cols-[1.05fr_.95fr]">
-                  <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[32rem]">
-                    <PosterArt variant={active.variant} accent={active.accent} />
-                    <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur">
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ background: active.accent }}
-                      />
-                      <span className="font-mono text-[9px] uppercase tracking-[.2em] text-white/70">
-                        Koncepcja / {active.year}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col p-6 sm:p-8">
-                    <p className="eyebrow text-accent-soft">{active.category}</p>
-                    <h2
-                      id="project-dialog-title"
-                      className="display mt-3 text-[clamp(2rem,4vw,2.75rem)]"
-                    >
-                      {active.title}
-                    </h2>
-                    <p className="mt-4 text-sm leading-relaxed text-muted">
-                      {active.description}
-                    </p>
-
-                    <ul className="mt-6 flex flex-wrap gap-2">
-                      {active.tags.map((tag) => (
-                        <li key={tag}>
-                          <Chip variant="soft" size="sm">{tag}</Chip>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-auto pt-8">
-                      <Button variant="primary" onPress={() => window.location.href = mailto} fullWidth>
-                        Zapytaj o podobny projekt
-                        <ArrowUpRightIcon className="size-4" />
-                      </Button>
-                      <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[.18em] text-faint">
-                        {contact.responseTime}
-                      </p>
-                    </div>
+      <Modal.Backdrop
+        isOpen={active !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setActive(null);
+            document.documentElement.classList.remove("overflow-hidden");
+          }
+        }}
+      >
+        <Modal.Container size="cover">
+          <Modal.Dialog aria-labelledby="project-dialog-title">
+            <Modal.CloseTrigger />
+            {active ? (
+              <div className="grid md:grid-cols-[1.05fr_.95fr]">
+                <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[32rem]">
+                  <PosterArt variant={active.variant} accent={active.accent} />
+                  <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur">
+                    <span
+                      className="h-1.5 w-1.5 rounded-full"
+                      style={{ background: active.accent }}
+                    />
+                    <span className="font-mono text-[9px] uppercase tracking-[.2em] text-white/70">
+                      Koncepcja / {active.year}
+                    </span>
                   </div>
                 </div>
-              ) : null}
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal.Backdrop>
-      </Modal>
+
+                <div className="flex flex-col p-6 sm:p-8">
+                  <p className="eyebrow text-accent-soft">{active.category}</p>
+                  <h2
+                    id="project-dialog-title"
+                    className="display mt-3 text-[clamp(2rem,4vw,2.75rem)]"
+                  >
+                    {active.title}
+                  </h2>
+                  <p className="mt-4 text-sm leading-relaxed text-muted">
+                    {active.description}
+                  </p>
+
+                  <ul className="mt-6 flex flex-wrap gap-2">
+                    {active.tags.map((tag) => (
+                      <li key={tag}>
+                        <Chip variant="soft" size="sm">{tag}</Chip>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-auto pt-8">
+                    <Button variant="primary" onPress={() => window.location.href = mailto} fullWidth>
+                      Zapytaj o podobny projekt
+                      <ArrowUpRightIcon className="size-4" />
+                    </Button>
+                    <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[.18em] text-faint">
+                      {contact.responseTime}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </Modal.Dialog>
+        </Modal.Container>
+      </Modal.Backdrop>
     </section>
   );
 }

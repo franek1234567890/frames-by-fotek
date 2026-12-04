@@ -391,9 +391,12 @@ html.lenis body {
    Scroll reveal
    ───────────────────────────────────────────────────────────────────────── */
 /* Stan wyjściowy. Samo odsłonięcie robi WAAPI w MotionProvider — nie
-   dopisujemy klas do elementów Reacta, żeby nie psuć hydracji. */
+   dopisujemy klas do elementów Reacta, żeby nie psuć hydracji. Po animacji
+   element dostaje `data-revealed` i wraca do naturalnego stanu (bez filtra
+   i transformu), inaczej `filter: blur(0px)` zostawałby na zawsze i tekst
+   byłby trwale odrobinę miękki. */
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
+  .js [data-reveal]:not([data-revealed]) {
     opacity: 0;
     transform: translate3d(
       var(--reveal-x, 0),
@@ -424,7 +427,7 @@ html.lenis body {
 
   .js [data-reveal="blur"] {
     --reveal-y: 18px;
-    --reveal-blur: 10px;
+    --reveal-blur: 24px;
   }
 
   .js .process-line {
