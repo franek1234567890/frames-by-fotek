@@ -5,6 +5,7 @@ import { hero, stats } from "../lib/content";
 import { Button } from "@heroui/react";
 import { ArrowRightIcon } from "./icons";
 import { Counter } from "./motion";
+import { Parallax, useHeroScroll } from "./parallax";
 import { PosterArt } from "./poster-art";
 import { Showreel } from "./showreel";
 
@@ -189,6 +190,8 @@ function HeroMonitor() {
 }
 
 export function Hero() {
+  const heroScrollRef = useHeroScroll<HTMLDivElement>();
+
   return (
     <section
       id="hero"
@@ -198,14 +201,21 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-strong/15 blur-[130px]" data-parallax="0.16" />
-        <div className="absolute -right-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[130px]" data-parallax="-0.1" />
+        <Parallax
+          speed={0.16}
+          className="absolute -left-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-accent-strong/15 blur-[130px]"
+        />
+        <Parallax
+          speed={-0.1}
+          className="absolute -right-40 top-1/3 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[130px]"
+        />
         <div className="grid-lines absolute inset-0 opacity-40" />
         <div className="noise absolute inset-0" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
       </div>
 
       <div
+        ref={heroScrollRef}
         className="container-page relative flex min-h-[calc(100svh-72px)] flex-col justify-center py-16 sm:py-20"
         data-hero-scroll
       >
