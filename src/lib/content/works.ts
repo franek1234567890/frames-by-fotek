@@ -15,9 +15,9 @@
 export const workCategories = [
   "Reels",
   "Shorts",
-  "Video Editing",
-  "Motion Design",
-  "Social Media",
+  "Video editing",
+  "Motion design",
+  "Social media",
 ] as const;
 
 export type WorkCategory = (typeof workCategories)[number];

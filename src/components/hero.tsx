@@ -12,7 +12,7 @@ export function Hero() {
               className="hero-fade flex items-center gap-2.5 font-mono text-[11px] tracking-[.02em] text-muted"
               style={{ animationDelay: "0.05s" }}
             >
-              <span aria-hidden="true" className="size-[5px] bg-violet-light" />
+              <span aria-hidden="true" className="size-1.5 bg-violet-light" />
               {hero.eyebrow}
             </p>
 
@@ -81,12 +81,10 @@ export function Hero() {
 
             <a
               href="#portfolio"
-              className="hidden items-center gap-3 self-center text-xs text-muted transition-colors hover:text-paper sm:flex"
+              className="group hidden items-center gap-2.5 self-center text-sm text-muted transition-colors hover:text-paper sm:flex"
             >
               Przewiń
-              <span className="flex h-8 w-5 items-center justify-center rounded-full border border-line">
-                <ArrowDownIcon className="size-3" />
-              </span>
+              <ArrowDownIcon className="size-4 transition-transform duration-200 group-hover:translate-y-0.5" />
             </a>
           </div>
         </div>

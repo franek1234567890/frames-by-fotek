@@ -7,25 +7,25 @@ export type Audience = {
 export const audiences: Audience[] = [
   {
     id: "local-businesses",
-    title: "LOCAL BUSINESSES",
+    title: "Local businesses",
     description:
       "Materiały promocyjne, filmy reklamowe i content prezentujący usługi oraz produkty.",
   },
   {
     id: "creators",
-    title: "CREATORS",
+    title: "Creators",
     description:
       "Montaż filmów i materiałów do rozwoju kanałów oraz mediów społecznościowych.",
   },
   {
     id: "sport-clubs-coaches",
-    title: "SPORT CLUBS & COACHES",
+    title: "Sport clubs & coaches",
     description:
       "Dynamiczne materiały sportowe, treningowe i promocyjne.",
   },
   {
     id: "personal-brands",
-    title: "PERSONAL BRANDS",
+    title: "Personal brands",
     description:
       "Spójny, estetyczny wizerunek i materiały wspierające komunikację marki osobistej.",
   },

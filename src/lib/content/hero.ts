@@ -55,7 +55,7 @@ export const worksCopy = {
   emptyText:
     "Pracuję nad pierwszymi projektami, które trafią do tego miejsca. Jeśli chcesz zobaczyć materiały, które mogę pokazać już teraz — napisz do mnie.",
   emptyCta: "Napisz do mnie",
-  emptyMeta: "Formaty: Reels / Shorts · Video editing · Motion design · Social media",
+  emptyMeta: "Formaty: Reels, Shorts, video editing, motion design, social media",
 } as const;
 
 export const servicesCopy = {

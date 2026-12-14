@@ -33,7 +33,7 @@ function PortraitPlate() {
 
   if (portrait) {
     return (
-      <figure className="relative">
+      <figure className="relative mx-auto max-w-[22rem] lg:mx-0 lg:max-w-none">
         <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] border border-line bg-ink-2">
           <Image
             src={portrait}
@@ -59,7 +59,7 @@ function PortraitPlate() {
             className="absolute bottom-4 right-4 size-2.5 border-b border-r border-white/50"
           />
         </div>
-        <figcaption className="mt-3 flex items-center justify-between font-mono text-[10px] text-dim">
+        <figcaption className="mt-3 flex items-center justify-between font-mono text-[11px] text-dim">
           <span>Kadr 01 — portret</span>
           <span className="tabular-nums">F/F</span>
         </figcaption>
@@ -68,7 +68,7 @@ function PortraitPlate() {
   }
 
   return (
-    <figure className="relative">
+    <figure className="relative mx-auto max-w-[22rem] lg:mx-0 lg:max-w-none">
       <div
         aria-hidden="true"
         className="relative aspect-[4/5] overflow-hidden rounded-[14px] border border-line bg-ink-2"
@@ -83,10 +83,10 @@ function PortraitPlate() {
         <span className="absolute bottom-4 left-4 h-3 w-3 border-b border-l border-white/25" />
         <span className="absolute bottom-4 right-4 h-3 w-3 border-b border-r border-white/25" />
 
-        <span className="absolute left-5 top-5 font-mono text-[9px] tracking-[.08em] text-dim">
+        <span className="absolute left-8 top-5 font-mono text-[11px] text-dim">
           FRAMES BY FOTEK
         </span>
-        <span className="absolute right-5 top-5 font-mono text-[9px] text-dim tabular-nums">
+        <span className="absolute right-8 top-5 font-mono text-[11px] text-dim tabular-nums">
           25 fps
         </span>
 
@@ -99,12 +99,12 @@ function PortraitPlate() {
           </span>
         </span>
 
-        <span className="absolute bottom-5 left-5 flex items-center gap-2 font-mono text-[9px] tracking-[.08em] text-muted">
-          <span className="size-[5px] bg-violet-light" />
-          VIDEO EDITING · MOTION · CONTENT
+        <span className="absolute bottom-5 left-5 flex items-center gap-2.5 font-mono text-[11px] text-muted">
+          <span className="size-1.5 bg-violet-light" />
+          Video editing · Motion · Content
         </span>
       </div>
-      <figcaption className="mt-3 flex items-center justify-between font-mono text-[10px] text-dim">
+      <figcaption className="mt-3 flex items-center justify-between font-mono text-[11px] text-dim">
         <span>Kadr 01 — znak studia</span>
         <span className="tabular-nums">F/F</span>
       </figcaption>

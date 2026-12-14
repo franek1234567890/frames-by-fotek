@@ -43,7 +43,7 @@ export function BackToTop() {
       type="button"
       onClick={smoothScrollToTop}
       aria-label="Powrót na górę strony"
-      className="fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full border border-line bg-ink-2/85 text-paper backdrop-blur-md transition-[opacity,transform,border-color] duration-300 hover:border-violet-light sm:bottom-6 sm:right-6"
+      className="fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full border border-line bg-ink-2 text-paper transition-[opacity,transform,border-color] duration-300 hover:border-line-strong sm:bottom-6 sm:right-6"
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? "none" : "translateY(8px)",

@@ -18,7 +18,7 @@ export const services: Service[] = [
   {
     id: "video-editing",
     index: "01",
-    title: "VIDEO EDITING",
+    title: "Video editing",
     icon: "edit",
     description:
       "Montaż krótkich i długich materiałów wideo. Dynamiczne cięcia, dopasowanie muzyki, korekcja kolorów i dopracowanie całego materiału.",
@@ -26,7 +26,7 @@ export const services: Service[] = [
   {
     id: "reels-shorts",
     index: "02",
-    title: "REELS & SHORTS",
+    title: "Reels & shorts",
     icon: "reels",
     description:
       "Tworzenie krótkich i dynamicznych materiałów na Instagram Reels, TikTok i YouTube Shorts.",
@@ -34,7 +34,7 @@ export const services: Service[] = [
   {
     id: "motion-design",
     index: "03",
-    title: "MOTION DESIGN",
+    title: "Motion design",
     icon: "motion",
     description:
       "Animacje tekstów, napisy, przejścia, efekty wizualne i elementy motion design.",
@@ -42,7 +42,7 @@ export const services: Service[] = [
   {
     id: "video-recording",
     index: "04",
-    title: "VIDEO RECORDING",
+    title: "Video recording",
     icon: "camera",
     description:
       "Nagrywanie materiałów wideo na potrzeby firm, twórców i mediów społecznościowych. Szczegóły i dostępność ustalane indywidualnie.",
@@ -50,7 +50,7 @@ export const services: Service[] = [
   {
     id: "content-creation",
     index: "05",
-    title: "CONTENT CREATION",
+    title: "Content creation",
     icon: "ideas",
     description:
       "Pomoc w wymyślaniu pomysłów, planowaniu materiałów i tworzeniu contentu.",
@@ -58,7 +58,7 @@ export const services: Service[] = [
   {
     id: "social-media",
     index: "06",
-    title: "SOCIAL MEDIA",
+    title: "Social media",
     icon: "social",
     description:
       "Pomoc w budowaniu profili i częściowe prowadzenie profili w mediach społecznościowych.",

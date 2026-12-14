@@ -26,14 +26,14 @@ function BrandMark({ onClick }: { onClick?: () => void }) {
     >
       <span
         aria-hidden="true"
-        className="relative grid h-7 w-7 place-items-center rounded-[2px] border border-line transition-colors group-hover:border-line-strong"
+        className="relative grid h-8 w-8 place-items-center rounded-[4px] border border-line transition-colors group-hover:border-line-strong"
       >
-        <span className="font-mono text-[9px] tracking-[-.06em] text-paper">
+        <span className="font-mono text-[10px] text-paper">
           F/F
         </span>
-        <span className="absolute -right-px -top-px size-[3px] bg-violet-light" />
+        <span className="absolute -right-px -top-px size-1 bg-violet-light" />
       </span>
-      <span className="text-[12px] font-medium tracking-[.04em] text-paper">
+      <span className="text-[13px] font-medium tracking-[.02em] text-paper">
         FRAMES <span className="text-dim">BY</span> FOTEK
       </span>
     </a>
@@ -129,7 +129,7 @@ export function SiteHeader() {
       className={cn(
         "site-header fixed inset-x-0 top-0 z-50 border-b",
         scrolled
-          ? "border-line bg-ink/85 backdrop-blur-xl"
+          ? "border-line bg-ink/90 backdrop-blur-md"
           : "border-transparent bg-transparent",
       )}
       data-hidden={hidden ? "true" : "false"}
@@ -168,7 +168,7 @@ export function SiteHeader() {
             aria-label="Otwórz menu"
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface lg:hidden"
           >
             <MenuToggle open={menuOpen} />
           </button>
@@ -193,7 +193,7 @@ export function SiteHeader() {
               type="button"
               onClick={closeMenu}
               aria-label="Zamknij menu"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface"
             >
               <MenuToggle open />
             </button>
@@ -210,22 +210,17 @@ export function SiteHeader() {
                     href={link.href}
                     onClick={closeMenu}
                     aria-current={active === link.href ? "true" : undefined}
-                    className={cn(
-                      "group flex items-center justify-between gap-4 py-4 transition-colors",
-                      active === link.href
-                        ? "text-paper"
-                        : "text-paper hover:text-violet-light",
-                    )}
+                    className="group flex items-center justify-between gap-4 py-4 text-paper"
                   >
                     <span className="flex items-baseline gap-4">
-                      <span className="w-6 font-mono text-[10px] text-dim tabular-nums">
+                      <span className="w-6 font-mono text-[11px] text-dim tabular-nums">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="text-[clamp(1.75rem,7vw,2.25rem)] font-medium tracking-[-.04em]">
                         {link.label}
                       </span>
                     </span>
-                    <ArrowUpRightIcon className="size-5 shrink-0 text-dim transition-colors group-hover:text-violet-light" />
+                    <ArrowUpRightIcon className="size-5 shrink-0 text-dim transition-colors group-hover:text-paper" />
                   </a>
                 </li>
               ))}
@@ -251,7 +246,7 @@ export function SiteHeader() {
                   href={`mailto:${site.contact.email}`}
                   className="link-line inline-flex w-fit items-center gap-2 text-sm text-paper"
                 >
-                  <MailIcon className="size-4 text-violet-light" />
+                  <MailIcon className="size-4 text-lavender" />
                   {site.contact.email}
                 </a>
               ) : null}
@@ -263,7 +258,7 @@ export function SiteHeader() {
                   rel="noreferrer"
                   className="link-line inline-flex w-fit items-center gap-2 text-sm text-paper"
                 >
-                  <InstagramIcon className="size-4 text-violet-light" />
+                  <InstagramIcon className="size-4 text-lavender" />
                   {site.contact.instagramHandle}
                 </a>
               ) : null}

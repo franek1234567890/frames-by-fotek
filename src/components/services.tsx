@@ -33,14 +33,14 @@ export function Services() {
                 data-reveal
                 style={revealDelay(index * 50)}
               >
-                <div className="grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4 py-6 transition-[padding,background-color] duration-300 ease-[var(--ease-brand)] group-hover:bg-surface/50 sm:grid-cols-[2.25rem_1fr_auto] sm:gap-x-5 sm:py-7 sm:group-hover:px-3">
+                <div className="-mx-3 grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4 px-3 py-6 transition-colors duration-300 group-hover:bg-surface/40 sm:grid-cols-[2.25rem_1fr_auto] sm:gap-x-5 sm:py-7">
                   <span className="hidden pt-1.5 font-mono text-[11px] text-dim tabular-nums sm:block">
                     {service.index}
                   </span>
 
                   <div>
                     <h3 className="flex items-baseline gap-3 text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
-                      <span className="font-mono text-[10px] text-dim tabular-nums sm:hidden">
+                      <span className="font-mono text-[11px] text-dim tabular-nums sm:hidden">
                         {service.index}
                       </span>
                       {service.title}
@@ -52,7 +52,7 @@ export function Services() {
 
                   <span
                     aria-hidden="true"
-                    className="grid size-10 place-items-center rounded-[6px] border border-line text-muted transition-colors duration-300 group-hover:border-violet/50 group-hover:text-lavender"
+                    className="grid size-10 place-items-center rounded-[8px] border border-line text-muted transition-colors duration-300 group-hover:border-line-strong group-hover:text-lavender"
                   >
                     <ServiceIcon name={service.icon} className="size-5" />
                   </span>

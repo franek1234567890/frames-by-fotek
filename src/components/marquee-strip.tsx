@@ -5,12 +5,12 @@ function MarqueeGroup({ hidden = false }: { hidden?: boolean }) {
     <div className="marquee-group" aria-hidden={hidden || undefined}>
       {marqueeItems.map((item) => (
         <span key={item} className="flex items-center gap-10">
-          <span className="whitespace-nowrap font-mono text-[11px] tracking-[.08em] text-paper">
+          <span className="whitespace-nowrap font-mono text-[11px] tracking-[.04em] text-paper">
             {item}
           </span>
           <span
             aria-hidden="true"
-            className="size-[5px] shrink-0 rotate-45 bg-violet-light"
+            className="size-1.5 shrink-0 rotate-45 bg-violet-light"
           />
         </span>
       ))}

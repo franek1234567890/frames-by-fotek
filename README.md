@@ -101,7 +101,7 @@ Dane z formularza nie są nigdzie zapisywane po stronie serwisu.
 {
   id: "reel-01",
   title: "Nazwa realizacji",
-  category: "Reels",              // Reels | Shorts | Video Editing | Motion Design | Social Media
+  category: "Reels",              // Reels | Shorts | Video editing | Motion design | Social media
   description: "Krótki opis.",
   thumbnail: "/works/reel-01.jpg",
   video: "/works/reel-01.mp4",    // plik lokalny albo embed YouTube/Vimeo

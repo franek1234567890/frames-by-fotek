@@ -85,9 +85,9 @@ export function Faq() {
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "faq-sign mt-0.5 grid size-6 shrink-0 place-items-center rounded-[4px] border border-line transition-colors duration-200",
+                          "faq-sign mt-0.5 grid size-6 shrink-0 place-items-center rounded-[6px] border border-line transition-colors duration-200",
                           open
-                            ? "border-violet/50 text-lavender"
+                            ? "border-line-strong text-lavender"
                             : "text-muted",
                         )}
                       >

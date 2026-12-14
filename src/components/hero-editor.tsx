@@ -19,7 +19,7 @@ function Clip({
 
     return (
       <div
-        className="flex h-full items-center gap-px overflow-hidden rounded-[3px] border border-line-soft bg-ink-2 px-1.5"
+        className="flex h-full items-center gap-px overflow-hidden rounded-[4px] border border-line-soft bg-ink-2 px-1.5"
         style={{ width }}
       >
         {bars.map((height, index) => (
@@ -35,15 +35,15 @@ function Clip({
 
   return (
     <div
-      className={`flex h-full items-center overflow-hidden rounded-[3px] border px-1.5 ${
+      className={`flex h-full items-center overflow-hidden rounded-[4px] border px-1.5 ${
         tone === "graphic"
-          ? "border-violet/35 bg-violet/20"
+          ? "border-violet/30 bg-violet/15"
           : "border-line-soft bg-surface-2"
       }`}
       style={{ width }}
     >
       <span
-        className={`truncate font-mono text-[9px] leading-none ${
+        className={`truncate font-mono text-[10px] leading-none ${
           tone === "graphic" ? "text-lavender" : "text-dim"
         }`}
       >
@@ -64,7 +64,7 @@ function Track({
 }) {
   return (
     <div className={muted ? "flex items-center gap-2 opacity-60" : "flex items-center gap-2"}>
-      <span className="w-4 shrink-0 font-mono text-[9px] leading-none text-dim">
+      <span className="w-4 shrink-0 font-mono text-[10px] leading-none text-dim">
         {label}
       </span>
       <div className="flex h-[22px] flex-1 gap-px">{children}</div>
@@ -86,17 +86,17 @@ export function HeroEditor() {
         <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="size-2 shrink-0 rounded-[1px] bg-violet-light" />
-            <span className="truncate font-mono text-[10px] text-paper">
+            <span className="truncate font-mono text-[11px] text-paper">
               FRAMES_BY_FOTEK.prproj
             </span>
           </div>
-          <span className="shrink-0 font-mono text-[10px] text-dim tabular-nums">
+          <span className="shrink-0 font-mono text-[11px] text-dim tabular-nums">
             4K · 25 fps
           </span>
         </div>
 
         <div className="p-3 sm:p-4">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] bg-[#08080b] ring-1 ring-line-soft">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] bg-ink ring-1 ring-line-soft">
             <div className="absolute inset-y-0 left-1/3 w-px bg-white/[.05]" />
             <div className="absolute inset-y-0 left-2/3 w-px bg-white/[.05]" />
             <div className="absolute inset-x-0 top-1/3 h-px bg-white/[.04]" />
@@ -107,10 +107,10 @@ export function HeroEditor() {
             <span className="absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/25" />
             <span className="absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-white/25" />
 
-            <span className="absolute left-3 top-3 font-mono text-[9px] tracking-[.08em] text-dim">
-              PREVIEW
+            <span className="absolute left-7 top-3 font-mono text-[10px] text-dim">
+              Preview
             </span>
-            <span className="absolute right-3 top-3 font-mono text-[9px] text-dim tabular-nums">
+            <span className="absolute right-7 top-3 font-mono text-[10px] text-dim tabular-nums">
               00:00:14:12
             </span>
 
@@ -125,14 +125,14 @@ export function HeroEditor() {
 
             <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-[9px] tracking-[.1em] text-muted">
+                <p className="font-mono text-[10px] text-muted">
                   YOUR VISION.
                 </p>
                 <p className="mt-1 text-lg font-medium tracking-[-.03em] text-paper sm:text-xl">
                   MY EDIT<span className="text-violet-light">.</span>
                 </p>
               </div>
-              <span className="font-mono text-[9px] text-dim tabular-nums">
+              <span className="font-mono text-[10px] text-dim tabular-nums">
                 00:14 / 00:30
               </span>
             </div>
@@ -140,7 +140,7 @@ export function HeroEditor() {
         </div>
 
         <div className="border-t border-line px-3 pb-3 sm:px-4 sm:pb-4">
-          <div className="flex items-center justify-between py-2 font-mono text-[9px] text-dim tabular-nums">
+          <div className="flex items-center justify-between py-2 font-mono text-[10px] text-dim tabular-nums">
             <span>00:00</span>
             <span className="hidden sm:inline">00:05</span>
             <span>00:10</span>
@@ -183,15 +183,15 @@ export function HeroEditor() {
         </div>
 
         <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-2.5">
-          <span className="flex items-center gap-2 font-mono text-[10px] text-muted">
+          <span className="flex items-center gap-2 font-mono text-[11px] text-muted">
             <TransportIcon className="h-3 w-3 text-paper" />
             <span className="tabular-nums">00:00:14:12</span>
           </span>
-          <span className="font-mono text-[10px] text-dim">1920 × 1080</span>
+          <span className="font-mono text-[11px] text-dim">1920 × 1080</span>
         </div>
       </div>
 
-      <figcaption className="mt-3 flex items-center justify-between gap-4 font-mono text-[10px] text-dim">
+      <figcaption className="mt-3 flex items-center justify-between gap-4 font-mono text-[11px] text-dim">
         <span>Timeline — układ roboczy</span>
         <span className="tabular-nums">01 / 01</span>
       </figcaption>

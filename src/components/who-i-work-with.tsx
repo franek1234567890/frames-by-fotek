@@ -31,7 +31,7 @@ export function WhoIWorkWith() {
             <li
               key={audience.id}
               className={cn(
-                "group relative flex flex-col border-t border-line pt-6 transition-colors duration-300 hover:border-violet/60",
+                "group relative flex flex-col border-t border-line pt-6 transition-colors duration-300 hover:border-line-strong",
                 spans[index % spans.length],
               )}
               data-reveal
@@ -39,16 +39,16 @@ export function WhoIWorkWith() {
             >
               <span
                 aria-hidden="true"
-                className="absolute -top-px left-0 h-px w-0 bg-violet-light transition-[width] duration-500 ease-[var(--ease-brand)] group-hover:w-16"
+                className="absolute -top-px left-0 h-px w-16 origin-left scale-x-0 bg-violet-light transition-transform duration-500 ease-[var(--ease-brand)] group-hover:scale-x-100"
               />
 
               <div className="flex items-center justify-between gap-4">
                 <span className="font-mono text-[11px] text-dim tabular-nums">
-                  + {String(index + 1).padStart(2, "0")}
+                  {String(index + 1).padStart(2, "0")}
                 </span>
                 <ArrowUpRightIcon
                   aria-hidden="true"
-                  className="size-4 text-dim transition-colors duration-300 group-hover:text-lavender"
+                  className="size-4 text-dim transition-colors duration-300 group-hover:text-paper"
                 />
               </div>
 

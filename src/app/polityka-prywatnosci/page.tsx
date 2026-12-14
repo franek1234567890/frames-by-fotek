@@ -69,14 +69,14 @@ export default function PrivacyPolicyPage() {
           >
             <span
               aria-hidden="true"
-              className="relative grid h-7 w-7 place-items-center rounded-[2px] border border-line"
+              className="relative grid h-8 w-8 place-items-center rounded-[4px] border border-line"
             >
-              <span className="font-mono text-[9px] tracking-[-.06em] text-paper">
+              <span className="font-mono text-[10px] text-paper">
                 F/F
               </span>
-              <span className="absolute -right-px -top-px size-[3px] bg-violet-light" />
+              <span className="absolute -right-px -top-px size-1 bg-violet-light" />
             </span>
-            <span className="text-[12px] font-medium tracking-[.04em] text-paper">
+            <span className="text-[13px] font-medium tracking-[.02em] text-paper">
               FRAMES <span className="text-dim">BY</span> FOTEK
             </span>
           </Link>
@@ -91,7 +91,11 @@ export default function PrivacyPolicyPage() {
         </div>
       </header>
 
-      <main id="main-content" className="shell pb-24 pt-14 sm:pt-20">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="shell pb-24 pt-14 focus:outline-none sm:pt-20"
+      >
         <div className="max-w-3xl">
           <p className="flex items-center gap-3">
             <span className="frame-index">DOK</span>
@@ -129,7 +133,7 @@ export default function PrivacyPolicyPage() {
             ))}
           </div>
 
-          <p className="mt-12 border-t border-line pt-6 font-mono text-[10px] text-dim">
+          <p className="mt-12 border-t border-line pt-6 font-mono text-[11px] text-dim">
             Ostatnia aktualizacja: grudzień 2026
           </p>
         </div>

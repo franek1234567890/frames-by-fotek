@@ -82,7 +82,7 @@ function WorkCard({
                 ? "(min-width: 1024px) 66vw, 100vw"
                 : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             }
-            className="object-cover transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.03]"
+            className="object-cover"
           />
 
           <span
@@ -92,22 +92,22 @@ function WorkCard({
 
           <span
             aria-hidden="true"
-            className="absolute left-4 top-4 font-mono text-[10px] text-paper/80 tabular-nums"
+            className="absolute left-4 top-4 font-mono text-[11px] text-paper/80 tabular-nums"
           >
             {String(index + 1).padStart(2, "0")}
           </span>
 
           <span
             aria-hidden="true"
-            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink/60 px-2.5 py-1 font-mono text-[10px] text-paper backdrop-blur-sm"
+            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-[4px] bg-ink/70 px-2 py-1 font-mono text-[11px] text-paper"
           >
-            <PlayIcon className="size-2.5 text-lavender" />
+            <PlayIcon className="size-2.5 text-paper" />
             {work.video ? "Odtwórz" : "Zobacz"}
           </span>
 
           <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
             <span className="min-w-0">
-              <span className="block font-mono text-[10px] text-lavender">
+              <span className="block font-mono text-[11px] text-muted">
                 {work.category}
               </span>
               <span className="mt-1.5 block truncate text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
@@ -116,7 +116,7 @@ function WorkCard({
             </span>
             <span
               aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 bg-ink/60 text-paper transition-colors duration-300 group-hover:border-violet-light group-hover:text-lavender"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 bg-ink/70 text-paper transition-colors duration-300 group-hover:border-line-strong group-hover:text-lavender"
             >
               <ArrowUpRightIcon className="size-4" />
             </span>
@@ -165,7 +165,7 @@ function WorkDialog({
         <div className="flex flex-col">
           <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
             <div className="min-w-0">
-              <p className="font-mono text-[10px] text-lavender">
+              <p className="font-mono text-[11px] text-muted">
                 {work.category}
               </p>
               <h3 className="mt-1 text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
@@ -176,7 +176,7 @@ function WorkDialog({
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Zamknij podgląd projektu"
-              className="grid size-10 shrink-0 place-items-center rounded-[6px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface"
+              className="grid size-10 shrink-0 place-items-center rounded-[8px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface"
             >
               <CloseIcon className="size-4" />
             </button>
@@ -274,8 +274,8 @@ function EmptyPortfolio() {
     >
       <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_.85fr] lg:items-center lg:gap-14 lg:p-14">
         <div className="min-w-0">
-          <p className="flex items-center gap-2.5 font-mono text-[11px] text-lavender">
-            <span aria-hidden="true" className="size-[5px] bg-violet-light" />
+          <p className="flex items-center gap-2.5 font-mono text-[11px] text-muted">
+            <span aria-hidden="true" className="size-1.5 bg-violet-light" />
             {worksCopy.emptyLabel}
           </p>
           <h3 className="display mt-5 max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)]">
@@ -288,13 +288,13 @@ function EmptyPortfolio() {
             {worksCopy.emptyCta}
             <ArrowRightIcon className="btn-arrow size-4" />
           </a>
-          <p className="mt-8 font-mono text-[10px] leading-relaxed text-dim">
+          <p className="mt-8 font-mono text-[11px] leading-relaxed text-dim">
             {worksCopy.emptyMeta}
           </p>
         </div>
 
         <div aria-hidden="true" className="relative min-w-0">
-          <div className="overflow-hidden rounded-[8px] border border-line-soft bg-[#08080b]">
+          <div className="overflow-hidden rounded-[8px] border border-line-soft bg-ink">
             <div className="flex items-center gap-1.5 border-b border-line-soft px-4 py-3">
               {Array.from({ length: 14 }).map((_, index) => (
                 <span
@@ -308,33 +308,28 @@ function EmptyPortfolio() {
               {frames.map((frame, index) => (
                 <div
                   key={frame}
-                  className="relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[3px] border border-line bg-ink"
-                  style={{ opacity: 1 - index * 0.18 }}
+                  className="relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[4px] border border-line bg-ink"
+                  style={{ opacity: 1 - index * 0.16 }}
                 >
-                  <span className="absolute left-1.5 top-1.5 font-mono text-[7px] tracking-[.08em] text-dim">
+                  <span className="absolute left-2 top-2 font-mono text-[11px] text-dim tabular-nums">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <span
-                    className="absolute inset-0 grid place-items-center font-mono text-xs font-medium tracking-[-.08em] text-transparent"
-                    style={{ WebkitTextStroke: "1px rgba(245,245,247,.22)" }}
-                  >
-                    F/F
-                  </span>
+                  <span className="absolute bottom-2 left-2 h-3 w-px bg-line-strong" />
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-between border-t border-line-soft px-4 py-3 font-mono text-[9px] text-dim tabular-nums">
+            <div className="flex items-center justify-between border-t border-line-soft px-4 py-3 font-mono text-[11px] text-dim tabular-nums">
               <span>00:00:00:00</span>
-              <span className="flex items-center gap-2">
-                <span className="h-[3px] w-20 overflow-hidden rounded-full bg-line">
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <span className="h-1 w-20 overflow-hidden rounded-full bg-line">
                   <span className="block h-full w-1/3 bg-violet-light/70" />
                 </span>
                 25 fps
               </span>
             </div>
           </div>
-          <p className="mt-3 flex items-center justify-between font-mono text-[10px] text-dim">
+          <p className="mt-3 flex items-center justify-between font-mono text-[11px] text-dim">
             <span>Nadchodzące realizacje</span>
             <span className="tabular-nums">00 / 00</span>
           </p>
@@ -384,7 +379,7 @@ export function Portfolio() {
                     aria-pressed={active}
                     onClick={() => setFilter(item)}
                     className={cn(
-                      "h-9 rounded-full border px-4 text-[13px] transition-colors duration-200",
+                      "h-9 rounded-[8px] border px-4 text-sm transition-colors duration-200",
                       active
                         ? "border-paper bg-paper text-ink"
                         : "border-line text-muted hover:border-line-strong hover:text-paper",
@@ -394,7 +389,7 @@ export function Portfolio() {
                   </button>
                 );
               })}
-              <span className="ml-auto hidden font-mono text-[10px] text-dim tabular-nums sm:inline">
+              <span className="ml-auto hidden font-mono text-[11px] text-dim tabular-nums sm:inline">
                 {String(visible.length).padStart(2, "0")} /{" "}
                 {String(works.length).padStart(2, "0")}
               </span>

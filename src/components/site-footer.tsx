@@ -53,14 +53,14 @@ export function SiteFooter() {
             >
               <span
                 aria-hidden="true"
-                className="relative grid h-8 w-8 place-items-center rounded-[3px] border border-line"
+                className="relative grid h-8 w-8 place-items-center rounded-[4px] border border-line"
               >
-                <span className="font-mono text-[10px] tracking-[-.06em] text-paper">
+                <span className="font-mono text-[10px] text-paper">
                   F/F
                 </span>
-                <span className="absolute -right-px -top-px size-[3px] bg-violet-light" />
+                <span className="absolute -right-px -top-px size-1 bg-violet-light" />
               </span>
-              <span className="text-[13px] font-medium tracking-[.04em] text-paper">
+              <span className="text-[13px] font-medium tracking-[.02em] text-paper">
                 FRAMES <span className="text-dim">BY</span> FOTEK
               </span>
             </a>
@@ -138,7 +138,7 @@ export function SiteFooter() {
         </a>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-[10px] text-dim">
+          <p className="font-mono text-[11px] text-dim">
             © {COPYRIGHT_YEAR} FRAMES BY FOTEK
           </p>
 
@@ -150,7 +150,7 @@ export function SiteFooter() {
               Polityka prywatności
             </Link>
             <span className="hidden h-3 w-px bg-line sm:block" />
-            <p className="font-mono text-[10px] text-dim">
+            <p className="font-mono text-[11px] text-dim">
               MAKE EVERY FRAME MATTER.
             </p>
           </div>

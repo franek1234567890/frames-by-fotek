@@ -257,7 +257,7 @@ export function Contact() {
           >
             <a
               href={hasEmail ? `mailto:${site.contact.email}` : "#kontakt-form"}
-              className="btn btn-accent"
+              className="btn btn-primary"
             >
               {contactCopy.primaryCta}
               <ArrowUpRightIcon className="btn-arrow btn-arrow-up size-4" />
@@ -344,10 +344,7 @@ export function Contact() {
                   {contactCopy.formTitle}
                 </h3>
               </div>
-              <span
-                className="frame-index text-lavender"
-                aria-hidden="true"
-              >
+              <span className="frame-index" aria-hidden="true">
                 F/F
               </span>
             </div>
@@ -490,7 +487,7 @@ export function Contact() {
 
               <div aria-live="polite" aria-atomic="true">
                 {status === "prepared" ? (
-                  <div className="mt-5 rounded-[10px] border border-violet/35 bg-violet/[.07] p-4 sm:p-5">
+                  <div className="mt-5 rounded-[10px] border border-line bg-surface/50 p-4 sm:p-5">
                     <p className="flex items-center gap-2 text-sm font-medium text-paper">
                       <CheckIcon className="size-4 shrink-0 text-lavender" />
                       Wiadomość gotowa do wysłania
@@ -555,7 +552,7 @@ export function Contact() {
                 {status === "sent" ? (
                   <div
                     role="status"
-                    className="mt-5 rounded-[10px] border border-violet/35 bg-violet/[.07] p-4 text-sm leading-relaxed text-paper sm:p-5"
+                    className="mt-5 rounded-[10px] border border-line bg-surface/50 p-4 text-sm leading-relaxed text-paper sm:p-5"
                   >
                     Wiadomość została wysłana. Odezwę się najszybciej, jak to
                     możliwe.
