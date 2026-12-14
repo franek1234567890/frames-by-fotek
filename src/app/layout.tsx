@@ -3,9 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { MotionProvider, ScrollProgress } from "../components/motion";
-import { CursorFollower } from "../components/cursor-follower";
 import { BackToTop } from "../components/back-to-top";
 import { SmoothScroll } from "../components/smooth-scroll";
+import { site } from "../lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,41 +19,42 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-const description =
-  "FRAMES BY FOTEK — montaż wideo, Reels, TikTok, Shorts, motion design i tworzenie contentu dla firm, twórców i marek osobistych. Warszawa.";
-
 export const metadata: Metadata = {
-  metadataBase: new URL("https://framesbyfotek.pl"),
+  metadataBase: new URL(site.url),
   title: {
-    default: "FRAMES BY FOTEK — montaż wideo, Reels i motion design",
-    template: "%s | FRAMES BY FOTEK",
+    default: site.seo.title,
+    template: "%s | Frames by Fotek",
   },
-  description,
+  description: site.seo.description,
+  applicationName: "Frames by Fotek",
+  authors: [{ name: "Frames by Fotek" }],
+  creator: "Frames by Fotek",
+  publisher: "Frames by Fotek",
+  category: "video editing",
   keywords: [
     "montaż wideo",
     "Reels",
     "TikTok",
     "YouTube Shorts",
     "motion design",
-    "postprodukcja",
-    "Warszawa",
-    "FRAMES BY FOTEK",
+    "tworzenie contentu",
+    "Frames by Fotek",
   ],
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
-    locale: "pl_PL",
+    locale: site.locale,
     url: "/",
-    siteName: "FRAMES BY FOTEK",
-    title: "FRAMES BY FOTEK — montaż wideo, Reels i motion design",
-    description,
+    siteName: "Frames by Fotek",
+    title: site.seo.title,
+    description: site.seo.description,
   },
   twitter: {
-    card: "summary",
-    title: "FRAMES BY FOTEK — montaż wideo, Reels i motion design",
-    description,
+    card: "summary_large_image",
+    title: site.seo.title,
+    description: site.seo.description,
   },
   robots: {
     index: true,
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07070a",
+  themeColor: "#050507",
   colorScheme: "dark",
 };
 
@@ -75,7 +76,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-bg text-fg antialiased">
+      <body className="min-h-full bg-ink font-sans text-paper antialiased">
         {/* Ustawiane przed pierwszym malowaniem: animacje reveal tylko gdy JS działa. */}
         <Script
           id="js-detection"
@@ -85,17 +86,19 @@ export default function RootLayout({
           }}
         />
 
-        <MotionProvider />
-        <SmoothScroll />
-        <ScrollProgress />
-        <CursorFollower />
-        <BackToTop />
-
+        {/* Kolejność w DOM = kolejność Tab: skip link najpierw, przycisk
+            powrotu na górę na końcu (wizualnie i tak jest `fixed`). */}
         <a href="#main-content" className="skip-link">
           Przejdź do treści
         </a>
 
+        <MotionProvider />
+        <SmoothScroll />
+        <ScrollProgress />
+
         {children}
+
+        <BackToTop />
       </body>
     </html>
   );

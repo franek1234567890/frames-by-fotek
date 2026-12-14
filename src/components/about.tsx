@@ -1,180 +1,197 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { stats, tools } from "../lib/content";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import Image from "next/image";
+import { about } from "../lib/content/hero";
 import { revealDelay } from "../lib/utils";
-import { Button, Separator } from "@heroui/react";
 import { ArrowUpRightIcon } from "./icons";
-import { Counter } from "./motion";
-import { Marquee } from "./marquee";
 import { SectionHeading } from "./section-heading";
 
-function PortraitCard() {
-  return (
-    <div className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(120%_100%_at_30%_10%,#241a45_0%,#0d0b16_55%,#07070a_100%)]"
-      />
-      <div className="grid-lines absolute inset-0 opacity-50" />
-      <div className="noise absolute inset-0" />
+/**
+ * Portret pojawia się automatycznie, gdy w `public/` znajdzie się plik
+ * `portrait.jpg` (albo .jpeg/.png/.webp). Dopóki go nie ma, w tym miejscu
+ * stoi znak studia — bez podrabianego zdjęcia czy portretu AI.
+ */
+function findPortrait(): string | null {
+  const candidates = [
+    "portrait.jpg",
+    "portrait.jpeg",
+    "portrait.png",
+    "portrait.webp",
+  ];
 
-      <div className="absolute left-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-default-400">
-        Franek / Editor
-      </div>
-      <div className="absolute right-5 top-5 font-mono text-[9px] uppercase tracking-[.2em] text-muted">
-        PL
-      </div>
+  for (const file of candidates) {
+    if (existsSync(path.join(process.cwd(), "public", file))) {
+      return `/${file}`;
+    }
+  }
 
-      <div className="absolute left-1/2 top-1/2 flex h-44 w-44 -translate-x-1/2 -translate-y-1/2 items-center justify-center">
-        <div
-          aria-hidden="true"
-          className="absolute inset-4 rounded-full bg-accent-strong/15 blur-2xl"
-        />
-        <span className="relative font-mono text-[5.5rem] font-medium leading-none tracking-[-.14em] text-foreground">
-          FF
-        </span>
-      </div>
+  return null;
+}
 
-      <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-[9px] uppercase tracking-[.2em] text-muted">
-            Warszawa
-          </p>
-          <p className="mt-1 text-sm text-foreground">Montaż / Kolor / Motion</p>
+function PortraitPlate() {
+  const portrait = findPortrait();
+
+  if (portrait) {
+    return (
+      <figure className="relative mx-auto max-w-[22rem] lg:mx-0 lg:max-w-none">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[14px] border border-line bg-ink-2">
+          <Image
+            src={portrait}
+            alt="Frames by Fotek — portret"
+            fill
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="object-cover"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute left-4 top-4 size-2.5 border-l border-t border-white/50"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute right-4 top-4 size-2.5 border-r border-t border-white/50"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute bottom-4 left-4 size-2.5 border-b border-l border-white/50"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute bottom-4 right-4 size-2.5 border-b border-r border-white/50"
+          />
         </div>
-        <span className="font-mono text-[9px] uppercase tracking-[.2em] text-muted">
-          24 FPS
-        </span>
-      </div>
+        <figcaption className="mt-3 flex items-center justify-between font-mono text-[11px] text-dim">
+          <span>Kadr 01 — portret</span>
+          <span className="tabular-nums">F/F</span>
+        </figcaption>
+      </figure>
+    );
+  }
 
+  return (
+    <figure className="relative mx-auto max-w-[22rem] lg:mx-0 lg:max-w-none">
       <div
         aria-hidden="true"
-        className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent-strong/25 blur-3xl transition-transform duration-700 group-hover:scale-125"
-      />
-    </div>
+        className="relative aspect-[4/5] overflow-hidden rounded-[14px] border border-line bg-ink-2"
+      >
+        <div className="absolute inset-y-0 left-1/3 w-px bg-white/[.04]" />
+        <div className="absolute inset-y-0 left-2/3 w-px bg-white/[.04]" />
+        <div className="absolute inset-x-0 top-1/3 h-px bg-white/[.04]" />
+        <div className="absolute inset-x-0 top-2/3 h-px bg-white/[.04]" />
+
+        <span className="absolute left-4 top-4 h-3 w-3 border-l border-t border-white/25" />
+        <span className="absolute right-4 top-4 h-3 w-3 border-r border-t border-white/25" />
+        <span className="absolute bottom-4 left-4 h-3 w-3 border-b border-l border-white/25" />
+        <span className="absolute bottom-4 right-4 h-3 w-3 border-b border-r border-white/25" />
+
+        <span className="absolute left-8 top-5 font-mono text-[11px] text-dim">
+          FRAMES BY FOTEK
+        </span>
+        <span className="absolute right-8 top-5 font-mono text-[11px] text-dim tabular-nums">
+          25 fps
+        </span>
+
+        <span className="absolute inset-0 grid place-items-center">
+          <span
+            className="font-mono text-[clamp(4.5rem,11vw,7.5rem)] font-medium leading-none tracking-[-.12em] text-transparent"
+            style={{ WebkitTextStroke: "1px rgba(245,245,247,.2)" }}
+          >
+            F/F
+          </span>
+        </span>
+
+        <span className="absolute bottom-5 left-5 flex items-center gap-2.5 font-mono text-[11px] text-muted">
+          <span className="size-1.5 bg-violet-light" />
+          Video editing · Motion · Content
+        </span>
+      </div>
+      <figcaption className="mt-3 flex items-center justify-between font-mono text-[11px] text-dim">
+        <span>Kadr 01 — znak studia</span>
+        <span className="tabular-nums">F/F</span>
+      </figcaption>
+    </figure>
   );
 }
 
 export function About() {
-  const router = useRouter();
+  const [lead, ...rest] = about.paragraphs;
 
   return (
-    <section id="o-mnie" className="section section-soft">
-      <div className="container-page">
+    <section id="o-mnie" className="section border-t border-line">
+      <div className="shell">
         <SectionHeading
-          index="02"
-          label="O mnie"
-          title={
-            <>
-              Za każdym cięciem stoi{" "}
-              <span className="text-gradient">decyzja</span>.
-            </>
-          }
-          description="Nie składam przypadkowych kadrów. Szukam rytmu, emocji i detalu, który sprawia, że materiał zostaje w pamięci."
+          index="03"
+          label={about.label}
+          title={about.title}
+          meta="Fotek"
         />
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
-          <div data-reveal="left">
-            <div className="lg:sticky lg:top-28">
-              <PortraitCard />
-              <div className="mt-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[.18em] text-faint">
-                <span>Portrait / 2026</span>
-                <span>FF—01</span>
-              </div>
+        <div className="mt-12 grid gap-10 sm:mt-16 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-28" data-reveal="scale">
+              <PortraitPlate />
             </div>
           </div>
 
-          <div>
+          <div className="lg:col-span-6 lg:col-start-7">
             <p
-              className="text-[clamp(1.35rem,2.4vw,1.9rem)] font-medium leading-[1.35] tracking-[-.03em] text-fg"
+              className="max-w-[40ch] text-xl leading-[1.5] tracking-[-.015em] text-paper sm:text-2xl"
               data-reveal
             >
-              Montaż to dla mnie nie tylko sklejanie klipów. To budowanie
-              napięcia, prowadzenie wzroku i podejmowanie decyzji o tym, co
-              zostawić, a co oddać ciszy.
+              {lead}
             </p>
 
-            <p
-              className="mt-6 text-sm leading-relaxed text-muted sm:text-base"
-              data-reveal
-              style={revealDelay(80)}
-            >
-              Pracuję w Premiere Pro i After Effects, stale rozwijając warsztat
-              z zakresu montażu, animacji i motion designu. Interesuje mnie
-              kreatywna strona obrazu: dynamika cięć, kolor i detale, które
-              zamieniają zwykły materiał w historię.
-            </p>
-
-            <p
-              className="mt-4 text-sm leading-relaxed text-muted sm:text-base"
-              data-reveal
-              style={revealDelay(140)}
-            >
-              Współpracuję z firmami, twórcami i markami osobistymi. Każdy
-              projekt zaczynam od zrozumienia celu — bo dopiero wtedy montaż
-              ma kierunek.
-            </p>
-
-            <Separator className="my-10" />
-
-            <div
-              className="grid grid-cols-3 gap-4"
-              data-reveal
-              style={revealDelay(180)}
-            >
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <p className="font-mono text-2xl tracking-[-.02em] text-fg">
-                    <Counter value={stat.value} suffix={stat.suffix} />
-                  </p>
-                  <p className="mt-1 text-[10px] uppercase leading-relaxed tracking-[.12em] text-faint">
-                    {stat.label}
-                  </p>
-                </div>
+            <div className="mt-7 space-y-5">
+              {rest.map((paragraph, index) => (
+                <p
+                  key={paragraph}
+                  className="max-w-[56ch] text-base leading-relaxed text-muted"
+                  data-reveal
+                  style={revealDelay(80 + index * 70)}
+                >
+                  {paragraph}
+                </p>
               ))}
             </div>
 
-            <div className="mt-10">
-              <div
-                className="flex items-center justify-between gap-4"
-                data-reveal="fade"
-              >
-                <p className="eyebrow">Narzędzia</p>
-                <p className="font-mono text-[9px] uppercase tracking-[.18em] text-faint">
-                  Workflow
-                </p>
-              </div>
-
-              <div
-                className="mt-4 overflow-hidden will-change-transform"
-                data-reveal="fade"
-                style={revealDelay(80)}
-              >
-                <div className="slide-in">
-                  <Marquee duration={26} reverse>
-                    {tools.map((tool) => (
-                      <span key={tool} className="flex items-center gap-6">
-                        <span className="font-mono text-[11px] uppercase tracking-[.18em] text-muted">
-                          {tool}
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="h-1 w-1 rounded-full bg-accent"
-                        />
-                      </span>
-                    ))}
-                  </Marquee>
+            <div
+              className="mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6"
+              data-reveal
+              style={revealDelay(160)}
+            >
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="h-8 w-px bg-violet-light"
+                />
+                <div>
+                  <p className="text-sm font-medium text-paper">
+                    {about.signature}
+                  </p>
+                  <p className="label mt-0.5 text-dim">
+                    {about.signatureNote}
+                  </p>
                 </div>
               </div>
 
-              <div className="mt-8" data-reveal style={revealDelay(140)}>
-                <Button variant="ghost" onPress={() => router.push("#kontakt")}>
-                  Porozmawiajmy o projekcie
-                  <ArrowUpRightIcon className="size-4" />
-                </Button>
-              </div>
+              <a
+                href="#narzedzia"
+                className="link-line inline-flex items-center gap-2 text-sm text-paper"
+              >
+                Premiere Pro · After Effects
+                <ArrowUpRightIcon className="size-3.5 text-lavender" />
+              </a>
             </div>
+
+            <dl className="mt-10 grid gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-3">
+              {about.facts.map((fact) => (
+                <div key={fact.label} data-reveal>
+                  <dt className="label text-dim">{fact.label}</dt>
+                  <dd className="mt-1.5 text-sm leading-snug text-paper">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>

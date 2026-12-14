@@ -6,35 +6,32 @@ export function SectionHeading({
   label,
   title,
   description,
-  align = "left",
+  meta,
   className,
 }: {
   index: string;
   label: string;
   title: ReactNode;
   description?: ReactNode;
-  align?: "left" | "center";
+  meta?: ReactNode;
   className?: string;
 }) {
   return (
-    <header
-      className={cn(
-        "flex flex-col",
-        align === "center" ? "items-center text-center" : "items-start",
-        className,
-      )}
-    >
+    <header className={cn("flex flex-col", className)}>
       <div
-        className="flex items-center gap-3"
+        className="flex items-center justify-between gap-6 border-t border-line pt-4"
         data-reveal="fade"
       >
-        <span className="eyebrow text-default-400">{index}</span>
-        <span className="eyebrow text-accent">{label}</span>
+        <div className="flex items-center gap-3">
+          <span className="frame-index">{index}</span>
+          <span className="label">{label}</span>
+        </div>
+        {meta ? <span className="label hidden text-dim sm:inline">{meta}</span> : null}
       </div>
 
       <h2
-        className="display mt-5 max-w-4xl text-[clamp(2.4rem,6vw,4.75rem)]"
-        data-reveal="blur"
+        className="display mt-8 max-w-[18ch] text-[clamp(2.5rem,5.6vw,4.5rem)]"
+        data-reveal
         style={revealDelay(60)}
       >
         {title}
@@ -42,12 +39,9 @@ export function SectionHeading({
 
       {description ? (
         <p
-          className={cn(
-            "mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg",
-            align === "center" && "mx-auto",
-          )}
+          className="mt-6 max-w-[54ch] text-base leading-relaxed text-muted"
           data-reveal
-          style={revealDelay(140)}
+          style={revealDelay(120)}
         >
           {description}
         </p>

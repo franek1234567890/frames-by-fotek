@@ -1,7 +1,17 @@
-import { brand, contact, footerLinks } from "../lib/content";
-import { ArrowUpIcon } from "./icons";
+import Link from "next/link";
+import {
+  footerLinks,
+  hasEmail,
+  hasInstagram,
+  site,
+} from "../lib/site";
+import {
+  ArrowUpRightIcon,
+  InstagramIcon,
+  MailIcon,
+} from "./icons";
 
-function FooterColumn({
+function FooterNav({
   title,
   links,
 }: {
@@ -9,113 +19,140 @@ function FooterColumn({
   links: readonly { label: string; href: string }[];
 }) {
   return (
-    <div>
-      <h3 className="font-mono text-[10px] uppercase tracking-[.18em] text-faint">
-        {title}
-      </h3>
+    <nav aria-label={`Stopka — ${title}`}>
+      <p className="label text-dim">{title}</p>
       <ul className="mt-4 space-y-2.5">
         {links.map((link) => (
-          <li key={link.label}>
+          <li key={`${title}-${link.href}`}>
             <a
               href={link.href}
-              className="link-underline text-sm text-muted transition-colors hover:text-fg"
+              className="text-sm text-muted transition-colors hover:text-paper"
             >
               {link.label}
             </a>
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   );
 }
 
+/** Rok w stopce jest stały — cacheComponents nie pozwala czytać zegara przy prerenderze. */
+const COPYRIGHT_YEAR = 2026;
+
 export function SiteFooter() {
-  // Stała data zamiast new Date(): Next 16 blokuje niedeterministyczne
-  // wartości podczas prerenderowania. Aktualizuj przy nowym roku.
-  const year = 2026;
-
   return (
-    <footer className="relative overflow-hidden bg-bg-soft">
-      <div className="noise absolute inset-0" />
-
-      <div className="container-page relative py-16">
-        <div className="flex flex-col justify-between gap-12 pb-8 lg:flex-row lg:gap-16">
-          <div className="max-w-sm">
+    <footer className="border-t border-line bg-ink-2">
+      <div className="shell pt-14 sm:pt-16">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4">
             <a
-              href="#hero"
+              href="#start"
               className="inline-flex items-center gap-3"
               aria-label="FRAMES BY FOTEK — początek strony"
             >
-              <span className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-surface/80">
-                <span className="font-mono text-[10px] font-semibold tracking-[-.08em] text-fg">
+              <span
+                aria-hidden="true"
+                className="relative grid h-8 w-8 place-items-center rounded-[4px] border border-line"
+              >
+                <span className="font-mono text-[10px] text-paper">
                   F/F
                 </span>
-                <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 bg-accent" />
+                <span className="absolute -right-px -top-px size-1 bg-violet-light" />
               </span>
-              <span className="text-[12px] font-medium tracking-[-.01em] text-fg">
-                FRAMES <span className="text-faint">BY</span> FOTEK
+              <span className="text-[13px] font-medium tracking-[.02em] text-paper">
+                FRAMES <span className="text-dim">BY</span> FOTEK
               </span>
             </a>
 
-            <p className="mt-5 text-sm leading-relaxed text-muted">
-              {brand.description}
+            <p className="display mt-7 max-w-[16ch] text-[clamp(1.75rem,3vw,2.5rem)]">
+              {site.tagline}
             </p>
 
-            <div className="mt-6 flex flex-col gap-2">
-              <a
-                href={`mailto:${contact.email}`}
-                className="link-underline inline-block text-sm text-fg"
-              >
-                {contact.email}
-              </a>
-              <a
-                href={contact.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="link-underline inline-block text-sm text-muted transition-colors hover:text-fg"
-              >
-                Instagram — {contact.instagram}
-              </a>
-            </div>
+            <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-muted">
+              Montaż wideo, Reels, Shorts i motion design — zdalnie, dla firm,
+              twórców i marek osobistych.
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:gap-16">
-            <FooterColumn title="Odkryj" links={footerLinks.explore} />
-            <FooterColumn title="Usługi" links={footerLinks.services} />
-            <FooterColumn title="Informacje" links={footerLinks.legal} />
+          <div className="lg:col-span-2">
+            <FooterNav title="Na stronie" links={footerLinks.explore} />
+          </div>
+
+          <div className="lg:col-span-3">
+            <FooterNav title="Więcej" links={footerLinks.more} />
+          </div>
+
+          <div className="lg:col-span-3">
+            <p className="label text-dim">Kontakt</p>
+            <ul className="mt-4 space-y-3">
+              {hasEmail ? (
+                <li>
+                  <a
+                    href={`mailto:${site.contact.email}`}
+                    className="inline-flex items-center gap-2 break-all text-sm text-paper transition-colors hover:text-lavender"
+                  >
+                    <MailIcon className="size-4 shrink-0 text-lavender" />
+                    {site.contact.email}
+                  </a>
+                </li>
+              ) : null}
+
+              {hasInstagram ? (
+                <li>
+                  <a
+                    href={site.contact.instagramUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 break-all text-sm text-paper transition-colors hover:text-lavender"
+                  >
+                    <InstagramIcon className="size-4 shrink-0 text-lavender" />
+                    {site.contact.instagramHandle}
+                  </a>
+                </li>
+              ) : null}
+
+              <li>
+                <a
+                  href="#kontakt"
+                  className="inline-flex items-center gap-2 text-sm text-paper transition-colors hover:text-lavender"
+                >
+                  <ArrowUpRightIcon className="size-4 shrink-0 text-lavender" />
+                  Formularz kontaktowy
+                </a>
+              </li>
+
+              <li className="pt-1 text-sm leading-relaxed text-muted">
+                {site.contact.location}
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-12">
-          <a
-            href="#hero"
-            className="footer-wordmark block select-none text-[clamp(2.6rem,11vw,10rem)] font-medium leading-[.82] tracking-[-.07em]"
-            aria-label="Wróć na górę strony"
-          >
-            FRAMES BY FOTEK
-          </a>
-        </div>
+        <a
+          href="#start"
+          aria-label="FRAMES BY FOTEK — wróć na początek strony"
+          className="footer-wordmark mt-14 block overflow-hidden whitespace-nowrap text-[clamp(1.65rem,9.5vw,9rem)] font-medium leading-[.85] tracking-[-.055em]"
+        >
+          FRAMES BY FOTEK
+        </a>
 
-        <div className="mt-10 flex flex-col gap-4 font-mono text-[9px] uppercase tracking-[.16em] text-faint sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} FRAMES BY FOTEK. Wszystkie prawa zastrzeżone.</p>
+        <div className="mt-10 flex flex-col gap-4 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-[11px] text-dim">
+            © {COPYRIGHT_YEAR} FRAMES BY FOTEK
+          </p>
 
-          <div className="flex flex-wrap items-center gap-5">
-            {footerLinks.legal.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="transition-colors hover:text-fg"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              href="#hero"
-              className="group inline-flex items-center gap-2 text-muted transition-colors hover:text-fg"
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              href="/polityka-prywatnosci"
+              className="text-xs text-muted transition-colors hover:text-paper"
             >
-              Na górę
-              <ArrowUpIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-1" />
-            </a>
+              Polityka prywatności
+            </Link>
+            <span className="hidden h-3 w-px bg-line sm:block" />
+            <p className="font-mono text-[11px] text-dim">
+              MAKE EVERY FRAME MATTER.
+            </p>
           </div>
         </div>
       </div>

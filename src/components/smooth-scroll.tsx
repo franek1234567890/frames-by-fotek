@@ -2,14 +2,21 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { registerSmoothScroller } from "../lib/scroll";
+import { registerSmoothScroller, setScrollLocked } from "../lib/scroll";
 
 /**
- * Płynne przewijanie całej strony.
+ * Odstęp kotwicy od góry. `html` ma `scroll-padding-top: 96px`, a Lenis dolicza
+ * go do celu sam — dlatego tutaj nie dodajemy własnego offsetu (podwójny
+ * odstęp zostawiałby pod nagłówkiem 180 px pustki).
+ */
+const ANCHOR_OFFSET = 0;
+
+/**
+ * Płynne przewijanie całej strony (Lenis).
  *
  * Lenis nie podmienia scrolla na transform — nadal przewija dokument natywnie,
  * więc działają sticky, IntersectionObserver i kotwice. `respectReducedMotion`
- * wyłącza wygładzanie dla osób z ustawieniem reduced motion.
+ * wyłącza wygładzanie dla osób z ustawieniem ograniczonego ruchu.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -25,6 +32,10 @@ export function SmoothScroll() {
     });
 
     registerSmoothScroller(lenis);
+
+    if (process.env.NODE_ENV !== "production") {
+      (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    }
 
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return;
@@ -49,17 +60,25 @@ export function SmoothScroll() {
       event.preventDefault();
 
       const run = () => {
-        lenis.scrollTo(section, { offset: -8, duration: 1.15 });
+        // Link mógł być kliknięty z otwartego menu/dialogu — przed jazdą
+        // upewniamy się, że blokada przewijania jest zdjęta, inaczej Lenis
+        // zignorowałby scrollTo (jest zatrzymany).
+        setScrollLocked(false);
+        lenis.scrollTo(section, { offset: ANCHOR_OFFSET, duration: 1.1 });
         window.history.pushState(null, "", href);
       };
 
       const dialog = target.closest("dialog");
       if (dialog?.open) {
-        // Menu mobilne zamyka się animacją — czekamy na `close`, dopiero
-        // potem przewijamy. rAF daje Reactowi czas na zdjęcie scroll-locka.
+        // Menu mobilne zamyka się animacją — czekamy na `close` i dwie klatki,
+        // żeby React zdążył zdjąć scroll-lock i przemalować ikonę.
         dialog.addEventListener(
           "close",
-          () => window.requestAnimationFrame(run),
+          () => {
+            window.requestAnimationFrame(() => {
+              window.requestAnimationFrame(run);
+            });
+          },
           { once: true },
         );
         return;

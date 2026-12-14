@@ -12,7 +12,3 @@ export function cn(...classes: Array<string | false | null | undefined>) {
 export function revealDelay(ms: number): CSSProperties {
   return { "--reveal-delay": `${ms}ms` } as CSSProperties;
 }
-
-export function formatNumber(value: number) {
-  return new Intl.NumberFormat("pl-PL").format(value);
-}

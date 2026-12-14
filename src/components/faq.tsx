@@ -1,73 +1,119 @@
 "use client";
 
-import { contact, faq } from "../lib/content";
-import { revealDelay } from "../lib/utils";
-import { Accordion, Button } from "@heroui/react";
-import { ArrowUpRightIcon, ChevronDown } from "./icons";
+import { useState } from "react";
+import { faq } from "../lib/content/faq";
+import { faqCopy } from "../lib/content/hero";
+import { cn, revealDelay } from "../lib/utils";
+import { ArrowUpRightIcon, PlusIcon } from "./icons";
 import { SectionHeading } from "./section-heading";
 
+/**
+ * Akordeon FAQ: jeden otwarty panel naraz, płynne rozwijanie na
+ * `grid-template-rows`, pełna obsługa klawiatury (natywne <button>).
+ */
 export function Faq() {
-  return (
-    <section id="faq" className="section section-soft">
-      <div className="container-page grid gap-12 lg:grid-cols-[.85fr_1.15fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <SectionHeading
-            index="07"
-            label="FAQ"
-            title={
-              <>
-                Pytania, które{" "}
-                <span className="text-gradient">padają najczęściej</span>.
-              </>
-            }
-            description="Krótko i konkretnie. Jeśli czegoś tu brakuje — napisz, odpowiem."
-          />
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
-          <div
-            className="mt-8 rounded-2xl bg-white/[.035] p-6"
-            data-reveal="fade"
-            style={revealDelay(180)}
-          >
-            <p className="eyebrow">Nie ma Twojego pytania?</p>
-            <p className="mt-3 text-sm leading-relaxed text-muted">
-              Opisz projekt w wiadomości. Wrócę z konkretną odpowiedzią i
-              propozycją kolejnego kroku.
-            </p>
-            <Button
-              variant="ghost"
-              onPress={() => (window.location.href = `mailto:${contact.email}`)}
-              size="sm"
-              className="mt-5"
+  return (
+    <section id="faq" className="section border-t border-line bg-ink-2">
+      <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading
+              index="08"
+              label={faqCopy.label}
+              title={faqCopy.title}
+              description={faqCopy.description}
+            />
+
+            <div
+              className="mt-10 rounded-[14px] border border-line bg-ink p-6"
+              data-reveal
+              style={revealDelay(180)}
             >
-              Napisz do mnie
-              <ArrowUpRightIcon className="size-3.5" />
-            </Button>
+              <p className="text-base font-medium tracking-[-.01em] text-paper">
+                {faqCopy.asideTitle}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                {faqCopy.asideText}
+              </p>
+              <a href="#kontakt" className="btn btn-outline btn-sm mt-5">
+                {faqCopy.asideCta}
+                <ArrowUpRightIcon className="size-3.5" />
+              </a>
+            </div>
           </div>
         </div>
 
-        <Accordion className="w-full" variant="surface">
-          {faq.map((item) => (
-            <Accordion.Item key={item.question}>
-              <Accordion.Heading>
-                <Accordion.Trigger>
-                  <span className="me-3 flex-1 text-base font-medium tracking-[-.02em] text-fg sm:text-lg">
-                    {item.question}
-                  </span>
-                  <Accordion.Indicator>
-                    <ChevronDown className="size-3 text-muted" />
-                  </Accordion.Indicator>
-                </Accordion.Trigger>
-              </Accordion.Heading>
-              <Accordion.Panel>
-                <Accordion.Body>
-                  <p className="max-w-xl pb-6 pr-8 text-sm leading-relaxed text-muted">
-                    {item.answer}
-                  </p>
-                </Accordion.Body>
-              </Accordion.Panel>
-            </Accordion.Item>
-          ))}
-        </Accordion>
+        <div className="lg:col-span-7 lg:col-start-6">
+          <div className="border-b border-line">
+            {faq.map((item, index) => {
+              const open = openIndex === index;
+              const questionId = `faq-question-${index}`;
+              const answerId = `faq-answer-${index}`;
+
+              return (
+                <div
+                  key={item.question}
+                  className="border-t border-line first:border-t-0"
+                  data-reveal
+                  style={revealDelay(index * 40)}
+                >
+                  <h3>
+                    <button
+                      type="button"
+                      id={questionId}
+                      aria-expanded={open}
+                      aria-controls={answerId}
+                      onClick={() => setOpenIndex(open ? null : index)}
+                      className="flex w-full items-start justify-between gap-6 py-5 text-left sm:py-6"
+                    >
+                      <span className="flex items-baseline gap-4">
+                        <span className="font-mono text-[11px] text-dim tabular-nums">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className={cn(
+                            "text-base font-medium tracking-[-.01em] transition-colors duration-200 sm:text-lg",
+                            open ? "text-paper" : "text-paper/90",
+                          )}
+                        >
+                          {item.question}
+                        </span>
+                      </span>
+
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "faq-sign mt-0.5 grid size-6 shrink-0 place-items-center rounded-[6px] border border-line transition-colors duration-200",
+                          open
+                            ? "border-line-strong text-lavender"
+                            : "text-muted",
+                        )}
+                      >
+                        <PlusIcon className="size-3.5" />
+                      </span>
+                    </button>
+                  </h3>
+
+                  <div
+                    id={answerId}
+                    role="region"
+                    aria-labelledby={questionId}
+                    className="faq-panel"
+                    data-open={open}
+                  >
+                    <div>
+                      <p className="max-w-[60ch] pb-6 pl-8 pr-10 text-sm leading-relaxed text-muted sm:text-[15px]">
+                        {item.answer}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

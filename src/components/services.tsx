@@ -1,91 +1,65 @@
-import { services } from "../lib/content";
+import { servicesCopy } from "../lib/content/hero";
+import { services } from "../lib/content/services";
 import { revealDelay } from "../lib/utils";
-import { ArrowUpRightIcon } from "./icons";
-import { SectionHeading } from "./section-heading";
-import { Chip } from "@heroui/react";
 import { ServiceIcon } from "./service-icon";
-import { SpotlightGrid } from "./spotlight-grid";
+import { SectionHeading } from "./section-heading";
 
+/**
+ * Usługi jako redakcyjna lista wierszy (nie sześć identycznych kart):
+ * numer, nazwa, opis i znak po prawej. Hover delikatnie rozjaśnia wiersz.
+ */
 export function Services() {
   return (
-    <section id="uslugi" className="section">
-      <div className="container-page">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading
-            index="03"
-            label="Usługi"
-            title={
-              <>
-                Od pomysłu do{" "}
-                <span className="text-gradient">gotowego materiału</span>.
-              </>
-            }
-            description="Możesz oddać mi materiał i odebrać gotowy film — albo dołączyć na dowolnym etapie. Zakres dopasowuję do celu, platformy i budżetu."
-          />
-          <p
-            className="shrink-0 font-mono text-[10px] uppercase tracking-[.2em] text-faint"
-            data-reveal="fade"
-            style={revealDelay(220)}
-          >
-            06 / Zakres
-          </p>
+    <section id="uslugi" className="section border-t border-line bg-ink-2">
+      <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <SectionHeading
+              index="04"
+              label={servicesCopy.label}
+              title={servicesCopy.title}
+              description={servicesCopy.description}
+              meta="06 usług"
+            />
+          </div>
         </div>
 
-        <SpotlightGrid className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {services.map((service, index) => (
-            <article
-              key={service.id}
-              data-spotlight
-              data-reveal
-              style={revealDelay(index * 70)}
-              className="spotlight-card group relative flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-2xl bg-surface/60 p-6 transition-colors duration-500 hover:bg-surface/90"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <span className="font-mono text-[10px] tracking-[.18em] text-faint">
-                  0{service.id}
-                </span>
-                <ServiceIcon
-                  name={service.icon}
-                  className="h-6 w-6 text-accent transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110"
-                />
-              </div>
+        <div className="lg:col-span-7">
+          <ul>
+            {services.map((service, index) => (
+              <li
+                key={service.id}
+                className="group border-t border-line last:border-b"
+                data-reveal
+                style={revealDelay(index * 50)}
+              >
+                <div className="-mx-3 grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4 px-3 py-6 transition-colors duration-300 group-hover:bg-surface/40 sm:grid-cols-[2.25rem_1fr_auto] sm:gap-x-5 sm:py-7">
+                  <span className="hidden pt-1.5 font-mono text-[11px] text-dim tabular-nums sm:block">
+                    {service.index}
+                  </span>
 
-              <div className="mt-12">
-                <h3 className="text-lg font-medium tracking-[-.02em] text-fg">
-                  {service.title}
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted">
-                  {service.description}
-                </p>
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {service.tags.map((tag) => (
-                    <li key={tag}>
-                      <Chip variant="soft" size="sm">{tag}</Chip>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                  <div>
+                    <h3 className="flex items-baseline gap-3 text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
+                      <span className="font-mono text-[11px] text-dim tabular-nums sm:hidden">
+                        {service.index}
+                      </span>
+                      {service.title}
+                    </h3>
+                    <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-muted">
+                      {service.description}
+                    </p>
+                  </div>
 
-            </article>
-          ))}
-        </SpotlightGrid>
-
-        <div
-          className="mt-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"
-          data-reveal="fade"
-          style={revealDelay(120)}
-        >
-          <p className="text-sm text-muted">
-            Nie widzisz swojej usługi? Opowiedz mi o projekcie — znajdziemy
-            rozwiązanie.
-          </p>
-          <a
-            href="#kontakt"
-            className="link-underline inline-flex items-center gap-2 text-sm font-medium text-fg"
-          >
-            Napisz do mnie
-            <ArrowUpRightIcon className="h-4 w-4 text-accent" />
-          </a>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-10 place-items-center rounded-[8px] border border-line text-muted transition-colors duration-300 group-hover:border-line-strong group-hover:text-lavender"
+                  >
+                    <ServiceIcon name={service.icon} className="size-5" />
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
