@@ -1,71 +1,81 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Button } from "@heroui/react";
+import { useEffect, useState } from "react";
 import { scrollToTop as smoothScrollToTop } from "../lib/scroll";
 import { ArrowUpIcon } from "./icons";
+
+const CIRCUMFERENCE = 2 * Math.PI * 18;
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
-  const ticking = useRef(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      if (ticking.current) return;
-      ticking.current = true;
+    let frame = 0;
 
-      requestAnimationFrame(() => {
-        const scrollY = window.scrollY;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        const p = max > 0 ? Math.min(scrollY / max, 1) : 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const y = window.scrollY;
 
-        setProgress(p);
-        setVisible(scrollY > window.innerHeight * 0.6);
-        ticking.current = false;
-      });
+      setProgress(max > 0 ? Math.min(y / max, 1) : 0);
+      setVisible(y > window.innerHeight * 0.8);
     };
 
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
-    <Button
-      isIconOnly
+    <button
+      type="button"
+      onClick={smoothScrollToTop}
       aria-label="Powrót na górę strony"
-      variant="secondary"
-      onPress={smoothScrollToTop}
-      className="fixed bottom-6 right-6 z-50 backdrop-blur-lg"
+      className="fixed bottom-5 right-5 z-40 grid size-11 place-items-center rounded-full border border-line bg-ink-2/85 text-paper backdrop-blur-md transition-[opacity,transform,border-color] duration-300 hover:border-violet-light sm:bottom-6 sm:right-6"
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0) scale(1)" : "translateY(16px) scale(0.9)",
+        transform: visible ? "none" : "translateY(8px)",
         pointerEvents: visible ? "auto" : "none",
       }}
     >
-      <svg className="absolute inset-0 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 44 44"
+        className="absolute inset-0 size-full -rotate-90"
+      >
         <circle
-          cx="24"
-          cy="24"
-          r="20"
+          cx="22"
+          cy="22"
+          r="18"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.5"
-          opacity={0.15}
+          strokeWidth="1"
+          opacity="0.14"
         />
         <circle
-          cx="24"
-          cy="24"
-          r="20"
+          cx="22"
+          cy="22"
+          r="18"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeDasharray={`${progress * 125.6} 125.6`}
+          stroke="var(--color-violet-light)"
+          strokeWidth="1.25"
           strokeLinecap="round"
-          className="transition-[stroke-dasharray] duration-100"
+          strokeDasharray={`${progress * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
         />
       </svg>
-      <ArrowUpIcon className="h-4 w-4" />
-    </Button>
+      <ArrowUpIcon className="size-4" />
+    </button>
   );
 }

@@ -1,76 +1,67 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { whoIWorkWith } from "../lib/content";
-import { revealDelay } from "../lib/utils";
-import { Button, Surface } from "@heroui/react";
+import { audiences } from "../lib/content/audiences";
+import { audiencesCopy } from "../lib/content/hero";
+import { cn, revealDelay } from "../lib/utils";
 import { ArrowUpRightIcon } from "./icons";
 import { SectionHeading } from "./section-heading";
 
+/**
+ * Cztery grupy odbiorców w naprzemiennej, asymetrycznej siatce:
+ * szeroki panel, wąski, wąski, szeroki — zamiast czterech równych kart.
+ */
+const spans = [
+  "lg:col-span-2",
+  "lg:col-span-1",
+  "lg:col-span-1",
+  "lg:col-span-2",
+];
+
 export function WhoIWorkWith() {
-  const router = useRouter();
   return (
-    <section id="dla-kogo" className="section section-soft">
-      <div className="container-page">
-        <div className="grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
-          <div>
-            <SectionHeading
-              index="04"
-              label="Dla kogo"
-              title={
-                <>
-                  Dla tych, którzy chcą się{" "}
-                  <span className="text-gradient">wyróżnić</span>.
-                </>
-              }
-              description="Tworzę dla firm, twórców i marek, którym zależy na spójnym, dopracowanym obrazie — nie na kolejnym materiale, który zniknie w feedzie."
-            />
+    <section id="dla-kogo" className="section border-t border-line">
+      <div className="shell">
+        <SectionHeading
+          index="05"
+          label={audiencesCopy.label}
+          title={audiencesCopy.title}
+          description={audiencesCopy.description}
+        />
 
-            <div
-              className="mt-8"
-              data-reveal="fade"
-              style={revealDelay(200)}
+        <ul className="mt-12 grid gap-x-6 gap-y-10 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-8">
+          {audiences.map((audience, index) => (
+            <li
+              key={audience.id}
+              className={cn(
+                "group relative flex flex-col border-t border-line pt-6 transition-colors duration-300 hover:border-violet/60",
+                spans[index % spans.length],
+              )}
+              data-reveal
+              style={revealDelay(index * 70)}
             >
-              <Button variant="ghost" onPress={() => router.push("#kontakt")}>
-                Sprawdźmy, czy to Ty
-                <ArrowUpRightIcon className="size-4" />
-              </Button>
-            </div>
-          </div>
+              <span
+                aria-hidden="true"
+                className="absolute -top-px left-0 h-px w-0 bg-violet-light transition-[width] duration-500 ease-[var(--ease-brand)] group-hover:w-16"
+              />
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {whoIWorkWith.map((item, index) => (
-              <Surface key={item.title} variant="default"
-                className="group relative flex min-h-[15rem] flex-col justify-between overflow-hidden p-6"
-                data-reveal
-                style={revealDelay(index * 80)}
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-6 right-3 font-mono text-[7rem] leading-none text-white/[.025] transition-colors duration-500 group-hover:text-white/[.05]"
-                >
-                  0{index + 1}
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-mono text-[11px] text-dim tabular-nums">
+                  + {String(index + 1).padStart(2, "0")}
                 </span>
+                <ArrowUpRightIcon
+                  aria-hidden="true"
+                  className="size-4 text-dim transition-colors duration-300 group-hover:text-lavender"
+                />
+              </div>
 
-                <div className="relative flex items-start justify-between gap-4">
-                  <span className="font-mono text-[10px] tracking-[.18em] text-faint">
-                    0{index + 1}
-                  </span>
-                  <ArrowUpRightIcon className="h-4 w-4 text-faint transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" />
-                </div>
+              <h3 className="mt-6 text-xl font-medium tracking-[-.02em] text-paper sm:text-2xl">
+                {audience.title}
+              </h3>
 
-                <div className="relative mt-10">
-                  <h3 className="text-xl font-medium leading-tight tracking-[-.03em] text-fg">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
-                    {item.description}
-                  </p>
-                </div>
-              </Surface>
-            ))}
-          </div>
-        </div>
+              <p className="mt-3 max-w-[44ch] text-sm leading-relaxed text-muted">
+                {audience.description}
+              </p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

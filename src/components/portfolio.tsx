@@ -1,227 +1,431 @@
 "use client";
 
-import { useState } from "react";
-import type { Project } from "../lib/content";
-import { contact, projects } from "../lib/content";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { worksCopy } from "../lib/content/hero";
+import {
+  workCategories,
+  works,
+  type Work,
+  type WorkCategory,
+} from "../lib/content/works";
+import { setScrollLocked } from "../lib/scroll";
 import { cn, revealDelay } from "../lib/utils";
-import { Button, Chip, Modal } from "@heroui/react";
-import { ArrowUpRightIcon } from "./icons";
-import { PosterArt } from "./poster-art";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CloseIcon,
+  ExternalLinkIcon,
+  PlayIcon,
+} from "./icons";
 import { SectionHeading } from "./section-heading";
 
-function ProjectCard({
-  project,
+const ALL = "All" as const;
+type Filter = typeof ALL | WorkCategory;
+
+/** Pliki wideo odtwarzamy natywnie, resztę (YouTube/Vimeo) przez iframe. */
+function isVideoFile(src: string) {
+  return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(src);
+}
+
+function projectsCount(count: number) {
+  const ten = count % 10;
+  const hundred = count % 100;
+
+  if (count === 1) return "1 projekt";
+  if (ten >= 2 && ten <= 4 && !(hundred >= 12 && hundred <= 14)) {
+    return `${count} projekty`;
+  }
+  return `${count} projektów`;
+}
+
+function availableFilters(): Filter[] {
+  const used = workCategories.filter((category) =>
+    works.some((work) => work.category === category),
+  );
+  return [ALL, ...used];
+}
+
+function WorkCard({
+  work,
   index,
   onOpen,
 }: {
-  project: Project;
+  work: Work;
   index: number;
-  onOpen: (project: Project) => void;
+  onOpen: (work: Work) => void;
 }) {
-  const featured = index === 0 || index === 5;
+  const featured = Boolean(work.featured);
 
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(project)}
-      aria-label={`Zobacz szczegóły: ${project.title}`}
-      data-reveal="scale"
+    <li
+      className={cn(featured ? "sm:col-span-2" : "sm:col-span-1")}
+      data-reveal
       style={revealDelay(index * 70)}
-      className={cn(
-        "group relative overflow-hidden rounded-2xl bg-surface text-left",
-        featured
-          ? "aspect-[16/11] md:col-span-2 md:aspect-[16/10]"
-          : "aspect-[4/5]",
-      )}
     >
-      <PosterArt
-        variant={project.variant}
-        accent={project.accent}
-        className="transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.045]"
-      />
+      <article className="group relative">
+        <button
+          type="button"
+          onClick={() => onOpen(work)}
+          aria-label={`Otwórz projekt: ${work.title}`}
+          className={cn(
+            "relative block w-full overflow-hidden rounded-[10px] border border-line bg-ink-2 text-left transition-colors duration-300 hover:border-line-strong",
+            featured ? "aspect-[16/10]" : "aspect-[4/5]",
+          )}
+        >
+          <Image
+            src={work.thumbnail}
+            alt={`Miniatura projektu: ${work.title}`}
+            fill
+            sizes={
+              featured
+                ? "(min-width: 1024px) 66vw, 100vw"
+                : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            }
+            className="object-cover transition-transform duration-700 ease-[var(--ease-brand)] group-hover:scale-[1.03]"
+          />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/20 transition-opacity duration-700 group-hover:opacity-80" />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95"
+          />
 
-      <div className="absolute inset-0 flex flex-col justify-between p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <span className="font-mono text-[10px] uppercase tracking-[.18em] text-white/60">
-            Koncepcja / {project.year}
-          </span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white/80 backdrop-blur transition-all duration-300 group-hover:bg-white group-hover:text-black">
-            <ArrowUpRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </span>
-        </div>
-
-        <div>
-          <p
-            className="font-mono text-[9px] uppercase tracking-[.2em]"
-            style={{ color: project.accent }}
+          <span
+            aria-hidden="true"
+            className="absolute left-4 top-4 font-mono text-[10px] text-paper/80 tabular-nums"
           >
-            {project.category}
-          </p>
-          <h3 className="mt-2 text-2xl font-medium tracking-[-.035em] text-white sm:text-3xl">
-            {project.title}
-          </h3>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {project.tags.map((tag) => (
-              <Chip key={tag} variant="soft" size="sm">{tag}</Chip>
-            ))}
-          </div>
-        </div>
-      </div>
+            {String(index + 1).padStart(2, "0")}
+          </span>
 
-    </button>
+          <span
+            aria-hidden="true"
+            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-ink/60 px-2.5 py-1 font-mono text-[10px] text-paper backdrop-blur-sm"
+          >
+            <PlayIcon className="size-2.5 text-lavender" />
+            {work.video ? "Odtwórz" : "Zobacz"}
+          </span>
+
+          <span className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
+            <span className="min-w-0">
+              <span className="block font-mono text-[10px] text-lavender">
+                {work.category}
+              </span>
+              <span className="mt-1.5 block truncate text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
+                {work.title}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 bg-ink/60 text-paper transition-colors duration-300 group-hover:border-violet-light group-hover:text-lavender"
+            >
+              <ArrowUpRightIcon className="size-4" />
+            </span>
+          </span>
+        </button>
+      </article>
+    </li>
   );
 }
 
-function ContactTile() {
+function WorkDialog({
+  work,
+  onClose,
+}: {
+  work: Work | null;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (work && !dialog.open) {
+      dialog.showModal();
+      setScrollLocked(true);
+    }
+  }, [work]);
+
+  const handleClose = () => {
+    setScrollLocked(false);
+    onClose();
+  };
+
   return (
-    <a
-      href="#kontakt"
-      data-reveal="scale"
-      style={revealDelay(420)}
-      className="group relative flex min-h-[18rem] flex-col justify-between overflow-hidden rounded-2xl bg-accent-strong/10 p-6 transition-colors duration-500 hover:bg-accent-strong/20 md:col-span-2 lg:col-span-1"
+    <dialog
+      ref={dialogRef}
+      className="dialog"
+      aria-label={work ? `Projekt: ${work.title}` : "Projekt"}
+      onClose={handleClose}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) dialogRef.current.close();
+      }}
     >
-      <div
-        aria-hidden="true"
-        className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent-strong/30 blur-3xl transition-transform duration-700 group-hover:scale-125"
-      />
-      <div className="relative">
-        <p className="eyebrow text-accent-soft">Nowy projekt</p>
-        <h3 className="mt-4 text-3xl font-medium leading-[1.05] tracking-[-.04em] text-fg">
-          Masz coś do zmontowania?
-        </h3>
+      {work ? (
+        <div className="flex flex-col">
+          <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] text-lavender">
+                {work.category}
+              </p>
+              <h3 className="mt-1 text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
+                {work.title}
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              aria-label="Zamknij podgląd projektu"
+              className="grid size-10 shrink-0 place-items-center rounded-[6px] border border-line text-paper transition-colors hover:border-line-strong hover:bg-surface"
+            >
+              <CloseIcon className="size-4" />
+            </button>
+          </div>
+
+          <div className="grid lg:grid-cols-[1.35fr_.65fr]">
+            <div className="flex items-center justify-center bg-black">
+              {work.video ? (
+                isVideoFile(work.video) ? (
+                  <video
+                    key={work.video}
+                    src={work.video}
+                    poster={work.thumbnail}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="max-h-[62dvh] w-full object-contain"
+                  >
+                    Twoja przeglądarka nie obsługuje odtwarzania wideo.
+                  </video>
+                ) : (
+                  <iframe
+                    key={work.video}
+                    src={work.video}
+                    title={`Film: ${work.title}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    loading="lazy"
+                    className="aspect-video max-h-[62dvh] w-full border-0"
+                  />
+                )
+              ) : (
+                <div className="relative aspect-[16/10] w-full">
+                  <Image
+                    src={work.thumbnail}
+                    alt={`Miniatura projektu: ${work.title}`}
+                    fill
+                    sizes="(min-width: 1024px) 60vw, 100vw"
+                    className="object-contain"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col gap-5 border-t border-line p-5 sm:p-6 lg:border-l lg:border-t-0">
+              {work.description ? (
+                <p className="text-sm leading-relaxed text-muted">
+                  {work.description}
+                </p>
+              ) : null}
+
+              <dl className="grid grid-cols-2 gap-4 border-t border-line pt-5">
+                <div>
+                  <dt className="label text-dim">Kategoria</dt>
+                  <dd className="mt-1 text-sm text-paper">{work.category}</dd>
+                </div>
+                <div>
+                  <dt className="label text-dim">Format</dt>
+                  <dd className="mt-1 text-sm text-paper">
+                    {work.video ? "Wideo" : "Realizacja"}
+                  </dd>
+                </div>
+              </dl>
+
+              {work.externalUrl ? (
+                <a
+                  href={work.externalUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline btn-sm mt-auto w-fit"
+                >
+                  Zobacz publikację
+                  <ExternalLinkIcon className="size-3.5" />
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </dialog>
+  );
+}
+
+/**
+ * Pusty stan portfolio: zamiast wymyślać projekty, pokazujemy pas filmu
+ * z podpisami klatek, które zostaną tu dodane.
+ */
+function EmptyPortfolio() {
+  const frames = ["FRAME 01", "FRAME 02", "FRAME 03", "FRAME 04"];
+
+  return (
+    <div
+      className="relative mt-12 overflow-hidden rounded-[14px] border border-line bg-ink-2 sm:mt-16"
+      data-reveal
+    >
+      <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_.85fr] lg:items-center lg:gap-14 lg:p-14">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2.5 font-mono text-[11px] text-lavender">
+            <span aria-hidden="true" className="size-[5px] bg-violet-light" />
+            {worksCopy.emptyLabel}
+          </p>
+          <h3 className="display mt-5 max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)]">
+            {worksCopy.emptyTitle}
+          </h3>
+          <p className="mt-5 max-w-[48ch] text-sm leading-relaxed text-muted sm:text-base">
+            {worksCopy.emptyText}
+          </p>
+          <a href="#kontakt" className="btn btn-primary mt-8">
+            {worksCopy.emptyCta}
+            <ArrowRightIcon className="btn-arrow size-4" />
+          </a>
+          <p className="mt-8 font-mono text-[10px] leading-relaxed text-dim">
+            {worksCopy.emptyMeta}
+          </p>
+        </div>
+
+        <div aria-hidden="true" className="relative min-w-0">
+          <div className="overflow-hidden rounded-[8px] border border-line-soft bg-[#08080b]">
+            <div className="flex items-center gap-1.5 border-b border-line-soft px-4 py-3">
+              {Array.from({ length: 14 }).map((_, index) => (
+                <span
+                  key={index}
+                  className="h-1.5 w-3 shrink-0 rounded-[1px] bg-white/[.08]"
+                />
+              ))}
+            </div>
+
+            <div className="flex gap-3 px-4 py-5">
+              {frames.map((frame, index) => (
+                <div
+                  key={frame}
+                  className="relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[3px] border border-line bg-ink"
+                  style={{ opacity: 1 - index * 0.18 }}
+                >
+                  <span className="absolute left-1.5 top-1.5 font-mono text-[7px] tracking-[.08em] text-dim">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span
+                    className="absolute inset-0 grid place-items-center font-mono text-xs font-medium tracking-[-.08em] text-transparent"
+                    style={{ WebkitTextStroke: "1px rgba(245,245,247,.22)" }}
+                  >
+                    F/F
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between border-t border-line-soft px-4 py-3 font-mono text-[9px] text-dim tabular-nums">
+              <span>00:00:00:00</span>
+              <span className="flex items-center gap-2">
+                <span className="h-[3px] w-20 overflow-hidden rounded-full bg-line">
+                  <span className="block h-full w-1/3 bg-violet-light/70" />
+                </span>
+                25 fps
+              </span>
+            </div>
+          </div>
+          <p className="mt-3 flex items-center justify-between font-mono text-[10px] text-dim">
+            <span>Nadchodzące realizacje</span>
+            <span className="tabular-nums">00 / 00</span>
+          </p>
+        </div>
       </div>
-      <div className="relative">
-        <p className="max-w-xs text-sm leading-relaxed text-muted">
-          Opowiedz mi o pomyśle. Razem znajdziemy format, rytm i sposób, w
-          jaki historia ma działać.
-        </p>
-        <span className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-accent">
-          Zacznijmy
-          <ArrowUpRightIcon className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-        </span>
-      </div>
-    </a>
+    </div>
   );
 }
 
 export function Portfolio() {
-  const [active, setActive] = useState<Project | null>(null);
+  const [filter, setFilter] = useState<Filter>(ALL);
+  const [selected, setSelected] = useState<Work | null>(null);
 
-  const mailto = active
-    ? `mailto:${contact.email}?subject=${encodeURIComponent(
-        `Podobny projekt: ${active.title}`,
-      )}`
-    : `mailto:${contact.email}`;
+  const filters = useMemo(() => availableFilters(), []);
+  const visible = useMemo(
+    () => (filter === ALL ? works : works.filter((w) => w.category === filter)),
+    [filter],
+  );
+
+  const hasWorks = works.length > 0;
 
   return (
-    <section id="portfolio" className="section relative">
-      <div className="container-page">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeading
-            index="01"
-            label="Portfolio"
-            title={
-              <>
-                Wybrane <span className="text-gradient">kierunki</span>.
-              </>
-            }
-            description="Każdy projekt to inny rytm, kolor i sposób opowiadania. Poniżej kierunki, które rozwijam — od krótkich form po motion design."
-          />
-          <p
-            className="shrink-0 font-mono text-[10px] uppercase tracking-[.2em] text-faint"
-            data-reveal="fade"
-            style={revealDelay(220)}
-          >
-            01 — 06 / 2026
-          </p>
-        </div>
+    <section id="portfolio" className="section border-t border-line">
+      <div className="shell">
+        <SectionHeading
+          index="02"
+          label={worksCopy.label}
+          title={worksCopy.title}
+          description={worksCopy.description}
+          meta={hasWorks ? projectsCount(works.length) : "00 / 00"}
+        />
 
-        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              onOpen={(project) => { setActive(project); document.documentElement.classList.add("overflow-hidden"); }}
-            />
-          ))}
-          <ContactTile />
-        </div>
-
-        <p
-          className="mt-8 max-w-2xl font-mono text-[10px] leading-relaxed uppercase tracking-[.14em] text-faint"
-          data-reveal="fade"
-          style={revealDelay(120)}
-        >
-          Kierunki i koncepcje autorskie. Pełne realizacje pokazuję na życzenie
-          podczas rozmowy.
-        </p>
-      </div>
-
-      <Modal.Backdrop
-        isOpen={active !== null}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) {
-            setActive(null);
-            document.documentElement.classList.remove("overflow-hidden");
-          }
-        }}
-      >
-        <Modal.Container size="cover">
-          <Modal.Dialog aria-labelledby="project-dialog-title">
-            <Modal.CloseTrigger />
-            {active ? (
-              <div className="grid md:grid-cols-[1.05fr_.95fr]">
-                <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[32rem]">
-                  <PosterArt variant={active.variant} accent={active.accent} />
-                  <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 backdrop-blur">
-                    <span
-                      className="h-1.5 w-1.5 rounded-full"
-                      style={{ background: active.accent }}
-                    />
-                    <span className="font-mono text-[9px] uppercase tracking-[.2em] text-white/70">
-                      Koncepcja / {active.year}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-col p-6 sm:p-8">
-                  <p className="eyebrow text-accent-soft">{active.category}</p>
-                  <h2
-                    id="project-dialog-title"
-                    className="display mt-3 text-[clamp(2rem,4vw,2.75rem)]"
+        {hasWorks ? (
+          <>
+            <div
+              className="mt-10 flex flex-wrap items-center gap-2"
+              role="group"
+              aria-label="Filtruj projekty według kategorii"
+              data-reveal="fade"
+            >
+              {filters.map((item) => {
+                const active = filter === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(item)}
+                    className={cn(
+                      "h-9 rounded-full border px-4 text-[13px] transition-colors duration-200",
+                      active
+                        ? "border-paper bg-paper text-ink"
+                        : "border-line text-muted hover:border-line-strong hover:text-paper",
+                    )}
                   >
-                    {active.title}
-                  </h2>
-                  <p className="mt-4 text-sm leading-relaxed text-muted">
-                    {active.description}
-                  </p>
+                    {item}
+                  </button>
+                );
+              })}
+              <span className="ml-auto hidden font-mono text-[10px] text-dim tabular-nums sm:inline">
+                {String(visible.length).padStart(2, "0")} /{" "}
+                {String(works.length).padStart(2, "0")}
+              </span>
+            </div>
 
-                  <ul className="mt-6 flex flex-wrap gap-2">
-                    {active.tags.map((tag) => (
-                      <li key={tag}>
-                        <Chip variant="soft" size="sm">{tag}</Chip>
-                      </li>
-                    ))}
-                  </ul>
+            <ul
+              className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+              aria-live="polite"
+            >
+              {visible.map((work, index) => (
+                <WorkCard
+                  key={work.id}
+                  work={work}
+                  index={index}
+                  onOpen={setSelected}
+                />
+              ))}
+            </ul>
 
-                  <div className="mt-auto pt-8">
-                    <Button variant="primary" onPress={() => window.location.href = mailto} fullWidth>
-                      Zapytaj o podobny projekt
-                      <ArrowUpRightIcon className="size-4" />
-                    </Button>
-                    <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[.18em] text-faint">
-                      {contact.responseTime}
-                    </p>
-                  </div>
-                </div>
-              </div>
+            {visible.length === 0 ? (
+              <p className="mt-10 rounded-[10px] border border-dashed border-line p-8 text-center text-sm text-muted">
+                Brak realizacji w tej kategorii. Wybierz inny filtr.
+              </p>
             ) : null}
-          </Modal.Dialog>
-        </Modal.Container>
-      </Modal.Backdrop>
+
+            <WorkDialog work={selected} onClose={() => setSelected(null)} />
+          </>
+        ) : (
+          <EmptyPortfolio />
+        )}
+      </div>
     </section>
   );
 }
