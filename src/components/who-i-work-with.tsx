@@ -31,7 +31,7 @@ export function WhoIWorkWith() {
             <li
               key={audience.id}
               className={cn(
-                "group relative flex flex-col border-t border-line pt-6 transition-colors duration-300 hover:border-line-strong",
+                "group relative flex flex-col border-t border-line pt-6 transition-colors duration-300 hover:border-line-strong hover:box-shadow-glow",
                 spans[index % spans.length],
               )}
               data-reveal

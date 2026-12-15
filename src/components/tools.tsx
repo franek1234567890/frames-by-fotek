@@ -25,7 +25,7 @@ export function Tools() {
               key={tool.id}
               data-reveal
               style={revealDelay(index * 90)}
-              className="relative overflow-hidden rounded-[14px] border border-line bg-ink-2 transition-colors duration-300 hover:border-line-strong"
+              className="relative overflow-hidden rounded-[14px] border border-line bg-ink-2 transition-colors duration-300 hover:border-line-strong hover:box-shadow-glow"
             >
               <div className="flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
                 <div className="flex items-start gap-5">

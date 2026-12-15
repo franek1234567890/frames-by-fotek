@@ -69,7 +69,7 @@ function WorkCard({
           onClick={() => onOpen(work)}
           aria-label={`Otwórz projekt: ${work.title}`}
           className={cn(
-            "relative block w-full overflow-hidden rounded-[10px] border border-line bg-ink-2 text-left transition-colors duration-300 hover:border-line-strong",
+            "relative block w-full overflow-hidden rounded-[10px] border border-line bg-ink-2 text-left transition-colors duration-300 hover:border-line-strong hover:box-shadow-glow",
             featured ? "aspect-[16/10]" : "aspect-[4/5]",
           )}
         >

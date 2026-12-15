@@ -33,7 +33,7 @@ export function Services() {
                 data-reveal
                 style={revealDelay(index * 50)}
               >
-                <div className="-mx-3 grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4 px-3 py-6 transition-colors duration-300 group-hover:bg-surface/40 sm:grid-cols-[2.25rem_1fr_auto] sm:gap-x-5 sm:py-7">
+                <div className="-mx-3 grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-4 transition-colors duration-300 group-hover:bg-surface/40 group-hover:box-shadow-glow sm:grid-cols-[2.25rem_1fr_auto] sm:gap-x-5 sm:py-7">
                   <span className="hidden pt-1.5 font-mono text-[11px] text-dim tabular-nums sm:block">
                     {service.index}
                   </span>
