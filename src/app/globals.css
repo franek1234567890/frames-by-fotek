@@ -597,14 +597,31 @@ textarea.field {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Hover glow — subtelny violet underline/glow na najechanie
+   Spotlight — poświata pod kursorem na kafelkach (z pierwotnego portfolio)
    ───────────────────────────────────────────────────────────────────────── */
-.box-shadow-glow {
-  box-shadow: 0 0 0 1px var(--color-violet-light), 0 4px 12px rgba(167, 139, 250, 0.15);
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
 }
 
-.box-shadow-glow:hover {
-  box-shadow: 0 0 0 2px var(--color-violet-light), 0 8px 20px rgba(167, 139, 250, 0.2);
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(167, 139, 250, 0.12),
+    transparent 62%
+  );
+  transition: opacity 0.3s var(--ease-brand);
+  pointer-events: none;
+}
+
+.spotlight-card:hover::after {
+  opacity: 1;
 }
 
 /* subtle violet glow on focus-visible — czytelne śledzenie kursorem */
@@ -612,11 +629,6 @@ textarea.field {
   outline: 2px solid var(--color-violet-light);
   outline-offset: 3px;
   box-shadow: 0 0 0 2px var(--color-violet-light), 0 0 6px rgba(167, 139, 250, 0.3);
-}
-
-/* link under glow on hover */
-a:hover {
-  text-shadow: 0 0 6px rgba(167, 139, 250, 0.3);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────

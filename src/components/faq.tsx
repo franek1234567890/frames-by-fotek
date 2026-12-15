@@ -6,6 +6,7 @@ import { faqCopy } from "../lib/content/hero";
 import { cn, revealDelay } from "../lib/utils";
 import { ArrowUpRightIcon, PlusIcon } from "./icons";
 import { SectionHeading } from "./section-heading";
+import { SpotlightGrid } from "./spotlight-grid";
 
 /**
  * Akordeon FAQ: jeden otwarty panel naraz, płynne rozwijanie na
@@ -26,22 +27,25 @@ export function Faq() {
               description={faqCopy.description}
             />
 
-            <div
-              className="mt-10 rounded-[14px] border border-line bg-ink p-6"
-              data-reveal
-              style={revealDelay(180)}
-            >
-              <p className="text-base font-medium tracking-[-.01em] text-paper">
-                {faqCopy.asideTitle}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {faqCopy.asideText}
-              </p>
-              <a href="#kontakt" className="btn btn-outline btn-sm mt-5">
-                {faqCopy.asideCta}
-                <ArrowUpRightIcon className="size-3.5" />
-              </a>
-            </div>
+            <SpotlightGrid>
+              <div
+                data-spotlight
+                className="spotlight-card mt-10 rounded-[14px] border border-line bg-ink p-6"
+                data-reveal
+                style={revealDelay(180)}
+              >
+                <p className="text-base font-medium tracking-[-.01em] text-paper">
+                  {faqCopy.asideTitle}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  {faqCopy.asideText}
+                </p>
+                <a href="#kontakt" className="btn btn-outline btn-sm mt-5">
+                  {faqCopy.asideCta}
+                  <ArrowUpRightIcon className="size-3.5" />
+                </a>
+              </div>
+            </SpotlightGrid>
           </div>
         </div>
 

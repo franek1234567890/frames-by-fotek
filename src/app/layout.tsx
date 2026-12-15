@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { MotionProvider, ScrollProgress } from "../components/motion";
 import { BackToTop } from "../components/back-to-top";
+import { CursorFollower } from "../components/cursor-follower";
 import { SmoothScroll } from "../components/smooth-scroll";
 import { site } from "../lib/site";
 
@@ -95,6 +96,7 @@ export default function RootLayout({
         <MotionProvider />
         <SmoothScroll />
         <ScrollProgress />
+        <CursorFollower />
 
         {children}
 

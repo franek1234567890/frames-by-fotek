@@ -2,6 +2,7 @@ import { toolsCopy } from "../lib/content/hero";
 import { tools } from "../lib/content/tools";
 import { revealDelay } from "../lib/utils";
 import { SectionHeading } from "./section-heading";
+import { SpotlightGrid } from "./spotlight-grid";
 
 /**
  * Dwa narzędzia, w których powstaje materiał. Zamiast logotypów — duże
@@ -19,14 +20,16 @@ export function Tools() {
           meta="02 programy"
         />
 
-        <ul className="mt-12 grid gap-4 sm:mt-16 md:grid-cols-2 lg:gap-5">
-          {tools.map((tool, index) => (
-            <li
-              key={tool.id}
-              data-reveal
-              style={revealDelay(index * 90)}
-              className="relative overflow-hidden rounded-[14px] border border-line bg-ink-2 transition-colors duration-300 hover:border-line-strong hover:box-shadow-glow"
-            >
+        <SpotlightGrid>
+          <ul className="mt-12 grid gap-4 sm:mt-16 md:grid-cols-2 lg:gap-5">
+            {tools.map((tool, index) => (
+              <li
+                key={tool.id}
+                data-reveal
+                data-spotlight
+                style={revealDelay(index * 90)}
+                className="spotlight-card relative overflow-hidden rounded-[14px] border border-line bg-ink-2 transition-colors duration-300 hover:border-line-strong"
+              >
               <div className="flex flex-col gap-8 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
                 <div className="flex items-start gap-5">
                   <span
@@ -58,7 +61,8 @@ export function Tools() {
               </div>
             </li>
           ))}
-        </ul>
+          </ul>
+        </SpotlightGrid>
       </div>
     </section>
   );

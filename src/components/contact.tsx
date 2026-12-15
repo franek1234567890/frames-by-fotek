@@ -24,6 +24,7 @@ import {
   InstagramIcon,
   MailIcon,
 } from "./icons";
+import { SpotlightGrid } from "./spotlight-grid";
 
 type FieldName = "name" | "email" | "service" | "message";
 type FormValues = Record<FieldName, string>;
@@ -331,12 +332,14 @@ export function Contact() {
         </div>
 
         <div className="lg:col-span-6">
-          <div
-            id="kontakt-form"
-            className="scroll-mt-28 rounded-[14px] border border-line bg-ink-2 p-5 sm:p-8"
-            data-reveal
-            style={revealDelay(120)}
-          >
+          <SpotlightGrid>
+            <div
+              id="kontakt-form"
+              data-spotlight
+              className="spotlight-card scroll-mt-28 rounded-[14px] border border-line bg-ink-2 p-5 sm:p-8"
+              data-reveal
+              style={revealDelay(120)}
+            >
             <div className="flex items-center justify-between gap-4">
               <div>
                 <p className="label text-dim">Formularz</p>
@@ -569,7 +572,8 @@ export function Contact() {
                 ) : null}
               </div>
             </form>
-          </div>
+            </div>
+          </SpotlightGrid>
         </div>
       </div>
     </section>

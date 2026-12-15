@@ -19,6 +19,7 @@ import {
   PlayIcon,
 } from "./icons";
 import { SectionHeading } from "./section-heading";
+import { SpotlightGrid } from "./spotlight-grid";
 
 const ALL = "All" as const;
 type Filter = typeof ALL | WorkCategory;
@@ -68,8 +69,9 @@ function WorkCard({
           type="button"
           onClick={() => onOpen(work)}
           aria-label={`Otwórz projekt: ${work.title}`}
+          data-spotlight
           className={cn(
-            "relative block w-full overflow-hidden rounded-[10px] border border-line bg-ink-2 text-left transition-colors duration-300 hover:border-line-strong hover:box-shadow-glow",
+            "spotlight-card relative block w-full overflow-hidden rounded-[10px] border border-line bg-ink-2 text-left transition-colors duration-300 hover:border-line-strong",
             featured ? "aspect-[16/10]" : "aspect-[4/5]",
           )}
         >
@@ -269,7 +271,8 @@ function EmptyPortfolio() {
 
   return (
     <div
-      className="relative mt-12 overflow-hidden rounded-[14px] border border-line bg-ink-2 sm:mt-16"
+      data-spotlight
+      className="spotlight-card relative mt-12 overflow-hidden rounded-[14px] border border-line bg-ink-2 sm:mt-16"
       data-reveal
     >
       <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_.85fr] lg:items-center lg:gap-14 lg:p-14">
@@ -395,19 +398,21 @@ export function Portfolio() {
               </span>
             </div>
 
-            <ul
-              className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
-              aria-live="polite"
-            >
-              {visible.map((work, index) => (
-                <WorkCard
-                  key={work.id}
-                  work={work}
-                  index={index}
-                  onOpen={setSelected}
-                />
-              ))}
-            </ul>
+            <SpotlightGrid>
+              <ul
+                className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+                aria-live="polite"
+              >
+                {visible.map((work, index) => (
+                  <WorkCard
+                    key={work.id}
+                    work={work}
+                    index={index}
+                    onOpen={setSelected}
+                  />
+                ))}
+              </ul>
+            </SpotlightGrid>
 
             {visible.length === 0 ? (
               <p className="mt-10 rounded-[10px] border border-dashed border-line p-8 text-center text-sm text-muted">
@@ -418,7 +423,9 @@ export function Portfolio() {
             <WorkDialog work={selected} onClose={() => setSelected(null)} />
           </>
         ) : (
-          <EmptyPortfolio />
+          <SpotlightGrid>
+            <EmptyPortfolio />
+          </SpotlightGrid>
         )}
       </div>
     </section>
