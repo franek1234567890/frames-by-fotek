@@ -437,7 +437,7 @@ export function HeroEditor() {
 
               <div className="mt-1 space-y-1">
                 {TRACKS.map((track) => (
-                  <div key={track.label} className="relative h-[22px]">
+                  <div key={track.label} className="relative h-[22px] overflow-hidden">
                     {track.clips.map((clip) => (
                       <TimelineClip key={clip.id} clip={clip} />
                     ))}
