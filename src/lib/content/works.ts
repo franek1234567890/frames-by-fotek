@@ -38,4 +38,45 @@ export type Work = {
   featured?: boolean;
 };
 
-export const works: Work[] = [];
+export const works: Work[] = [
+  {
+    id: "reel-01",
+    title: "Reel Firmowy Q4",
+    category: "Reels",
+    thumbnail: "/works/reel-01.jpg",
+    video: "/works/reel-01.mp4",
+    description: "Kompaktowy reel firmowy na koniec kwartału, pokazujący najważniejsze momenty kampanii.",
+    featured: true,
+  },
+  {
+    id: "short-01",
+    title: "Short: Metro Life",
+    category: "Shorts",
+    thumbnail: "/works/short-01.jpg",
+    description: "Krótki film o przemianie miejskiej, kręcony na iPhone 15 Pro.",
+  },
+  {
+    id: "edit-01",
+    title: "Cut: Portrait Series",
+    category: "Video editing",
+    thumbnail: "/works/edit-01.jpg",
+    video: "/works/edit-01.mp4",
+    description: "Serie portretów w kolorystyce cinematographique, poźniej przetworzona w DaVinci Resolve.",
+  },
+  {
+    id: "motion-01",
+    title: "Motion: Brand Intro",
+    category: "Motion design",
+    thumbnail: "/works/motion-01.jpg",
+    video: "/works/motion-01.mp4",
+    description: "Animowany intro do marki w stylu retro-futurystycznym, After Effects + Cinema 4D.",
+  },
+  {
+    id: "social-01",
+    title: "Social: Campaign Teaser",
+    category: "Social media",
+    thumbnail: "/works/social-01.jpg",
+    video: "/works/social-01.mp4",
+    description: "Kilsekowy teaser na Instagram i TikTok, dynamiczny montaż z napisami typowymi dla platform.",
+  },
+];
