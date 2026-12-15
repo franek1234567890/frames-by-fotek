@@ -84,7 +84,7 @@ function WorkCard({
                 ? "(min-width: 1024px) 66vw, 100vw"
                 : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
             }
-            className="object-cover"
+            className="object-cover transition-transform duration-[900ms] ease-[var(--ease-brand)] group-hover:scale-[1.045]"
           />
 
           <span
@@ -101,7 +101,7 @@ function WorkCard({
 
           <span
             aria-hidden="true"
-            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-[4px] bg-ink/70 px-2 py-1 font-mono text-[11px] text-paper"
+            className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-[4px] bg-ink/70 px-2 py-1 font-mono text-[11px] text-paper transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5"
           >
             <PlayIcon className="size-2.5 text-paper" />
             {work.video ? "Odtwórz" : "Zobacz"}
@@ -112,17 +112,22 @@ function WorkCard({
               <span className="block font-mono text-[11px] text-muted">
                 {work.category}
               </span>
-              <span className="mt-1.5 block truncate text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
+              <span className="mt-1.5 block truncate text-lg font-medium tracking-[-.02em] text-paper transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5 sm:text-xl">
                 {work.title}
               </span>
             </span>
             <span
               aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 bg-ink/70 text-paper transition-colors duration-300 group-hover:border-line-strong group-hover:text-lavender"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 bg-ink/70 text-paper transition-colors duration-300 group-hover:border-paper group-hover:bg-paper group-hover:text-ink"
             >
-              <ArrowUpRightIcon className="size-4" />
+              <ArrowUpRightIcon className="size-4 transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </span>
           </span>
+
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-violet-light transition-transform duration-500 ease-[var(--ease-brand)] group-hover:scale-x-100"
+          />
         </button>
       </article>
     </li>
@@ -272,7 +277,7 @@ function EmptyPortfolio() {
   return (
     <div
       data-spotlight
-      className="spotlight-card relative mt-12 overflow-hidden rounded-[14px] border border-line bg-ink-2 sm:mt-16"
+      className="spotlight-card group relative mt-12 overflow-hidden rounded-[14px] border border-line bg-ink-2 sm:mt-16"
       data-reveal
     >
       <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_.85fr] lg:items-center lg:gap-14 lg:p-14">
@@ -311,8 +316,11 @@ function EmptyPortfolio() {
               {frames.map((frame, index) => (
                 <div
                   key={frame}
-                  className="relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[4px] border border-line bg-ink"
-                  style={{ opacity: 1 - index * 0.16 }}
+                  className="relative aspect-[3/4] min-w-0 flex-1 overflow-hidden rounded-[4px] border border-line bg-ink transition-transform duration-500 ease-[var(--ease-brand)] group-hover:-translate-y-1"
+                  style={{
+                    opacity: 1 - index * 0.16,
+                    transitionDelay: `${index * 45}ms`,
+                  }}
                 >
                   <span className="absolute left-2 top-2 font-mono text-[11px] text-dim tabular-nums">
                     {String(index + 1).padStart(2, "0")}

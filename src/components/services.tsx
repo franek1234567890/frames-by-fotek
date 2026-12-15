@@ -44,7 +44,7 @@ export function Services() {
                     </span>
 
                     <div>
-                      <h3 className="flex items-baseline gap-3 text-lg font-medium tracking-[-.02em] text-paper sm:text-xl">
+                      <h3 className="flex items-baseline gap-3 text-lg font-medium tracking-[-.02em] text-paper transition-transform duration-300 ease-[var(--ease-brand)] group-hover:translate-x-1 sm:text-xl">
                         <span className="font-mono text-[11px] text-dim tabular-nums sm:hidden">
                           {service.index}
                         </span>
@@ -57,9 +57,12 @@ export function Services() {
 
                     <span
                       aria-hidden="true"
-                      className="grid size-10 place-items-center rounded-[8px] border border-line text-muted transition-colors duration-300 group-hover:border-line-strong group-hover:text-lavender"
+                      className="grid size-10 place-items-center rounded-[8px] border border-line text-muted transition-colors duration-300 group-hover:border-line-strong group-hover:bg-surface group-hover:text-lavender"
                     >
-                      <ServiceIcon name={service.icon} className="size-5" />
+                      <ServiceIcon
+                        name={service.icon}
+                        className="size-5 transition-transform duration-500 ease-[var(--ease-brand)] group-hover:-rotate-6 group-hover:scale-110"
+                      />
                     </span>
                   </div>
                 </li>

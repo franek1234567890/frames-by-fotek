@@ -46,12 +46,12 @@ export function WhoIWorkWith() {
               />
 
               <div className="flex items-center justify-between gap-4">
-                <span className="font-mono text-[11px] text-dim tabular-nums">
+                <span className="font-mono text-[11px] text-dim tabular-nums transition-colors duration-300 group-hover:text-muted">
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <ArrowUpRightIcon
                   aria-hidden="true"
-                  className="size-4 text-dim transition-colors duration-300 group-hover:text-paper"
+                  className="size-4 text-dim transition-[translate,color] duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-paper"
                 />
               </div>
 

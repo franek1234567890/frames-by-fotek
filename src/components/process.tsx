@@ -65,21 +65,21 @@ export function Process() {
           {processSteps.map((step, index) => (
             <li
               key={step.step}
-              className="relative pl-9 lg:pl-0 lg:pt-9"
+              className="group relative pl-9 lg:pl-0 lg:pt-9"
               data-reveal
               style={revealDelay(index * 70)}
             >
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-[3px] grid size-[11px] place-items-center rounded-full border border-violet-light bg-ink lg:top-0"
+                className="absolute left-0 top-[3px] grid size-[11px] place-items-center rounded-full border border-violet-light bg-ink transition-[scale,box-shadow] duration-300 ease-[var(--ease-brand)] group-hover:scale-125 group-hover:shadow-[0_0_0_4px_rgba(167,139,250,0.16)] lg:top-0"
               >
-                <span className="size-[3px] rounded-full bg-violet-light" />
+                <span className="size-[3px] rounded-full bg-violet-light transition-transform duration-300 group-hover:scale-150" />
               </span>
 
-              <p className="font-mono text-[11px] text-dim tabular-nums">
+              <p className="font-mono text-[11px] text-dim tabular-nums transition-colors duration-300 group-hover:text-lavender">
                 {step.step}
               </p>
-              <h3 className="mt-2.5 text-xl font-medium tracking-[-.02em] text-paper sm:text-2xl">
+              <h3 className="mt-2.5 text-xl font-medium tracking-[-.02em] text-paper transition-transform duration-300 ease-[var(--ease-brand)] group-hover:translate-x-0.5 sm:text-2xl">
                 {step.title}
               </h3>
               <p className="mt-3 max-w-[32ch] text-sm leading-relaxed text-muted">

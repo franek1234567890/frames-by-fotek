@@ -26,7 +26,7 @@ function FooterNav({
           <li key={`${title}-${link.href}`}>
             <a
               href={link.href}
-              className="text-sm text-muted transition-colors hover:text-paper"
+              className="inline-block text-sm text-muted transition-[color,translate] duration-300 ease-[var(--ease-brand)] hover:translate-x-0.5 hover:text-paper"
             >
               {link.label}
             </a>
@@ -48,12 +48,12 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <a
               href="#start"
-              className="inline-flex items-center gap-3"
+              className="group inline-flex items-center gap-3"
               aria-label="FRAMES BY FOTEK — początek strony"
             >
               <span
                 aria-hidden="true"
-                className="relative grid h-8 w-8 place-items-center rounded-[4px] border border-line"
+                className="relative grid h-8 w-8 place-items-center rounded-[4px] border border-line transition-colors duration-300 group-hover:border-line-strong"
               >
                 <span className="font-mono text-[10px] text-paper">
                   F/F
@@ -90,9 +90,9 @@ export function SiteFooter() {
                 <li>
                   <a
                     href={`mailto:${site.contact.email}`}
-                    className="inline-flex items-center gap-2 break-all text-sm text-paper transition-colors hover:text-lavender"
+                    className="group inline-flex items-center gap-2 break-all text-sm text-paper transition-colors hover:text-lavender"
                   >
-                    <MailIcon className="size-4 shrink-0 text-lavender" />
+                    <MailIcon className="size-4 shrink-0 text-lavender transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5 group-hover:scale-110" />
                     {site.contact.email}
                   </a>
                 </li>
@@ -104,9 +104,9 @@ export function SiteFooter() {
                     href={site.contact.instagramUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 break-all text-sm text-paper transition-colors hover:text-lavender"
+                    className="group inline-flex items-center gap-2 break-all text-sm text-paper transition-colors hover:text-lavender"
                   >
-                    <InstagramIcon className="size-4 shrink-0 text-lavender" />
+                    <InstagramIcon className="size-4 shrink-0 text-lavender transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5 group-hover:scale-110" />
                     {site.contact.instagramHandle}
                   </a>
                 </li>
@@ -115,9 +115,9 @@ export function SiteFooter() {
               <li>
                 <a
                   href="#kontakt"
-                  className="inline-flex items-center gap-2 text-sm text-paper transition-colors hover:text-lavender"
+                  className="group inline-flex items-center gap-2 text-sm text-paper transition-colors hover:text-lavender"
                 >
-                  <ArrowUpRightIcon className="size-4 shrink-0 text-lavender" />
+                  <ArrowUpRightIcon className="size-4 shrink-0 text-lavender transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   Formularz kontaktowy
                 </a>
               </li>
@@ -145,7 +145,7 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link
               href="/polityka-prywatnosci"
-              className="text-xs text-muted transition-colors hover:text-paper"
+              className="link-line text-xs text-muted transition-colors hover:text-paper"
             >
               Polityka prywatności
             </Link>

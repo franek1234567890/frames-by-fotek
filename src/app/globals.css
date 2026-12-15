@@ -168,6 +168,7 @@ html.lenis body {
    Buttons + links
    ───────────────────────────────────────────────────────────────────────── */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -199,12 +200,33 @@ html.lenis body {
 }
 
 .btn-primary {
+  overflow: hidden;
   background: var(--color-paper);
   color: #050507;
 }
 
 .btn-primary:hover {
   background: #ffffff;
+}
+
+/* Przesuwający się błysk na głównym przycisku (z pierwotnego portfolio). */
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(167, 139, 250, 0.35) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s var(--ease-brand);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  transform: translateX(130%);
 }
 
 .btn-outline {

@@ -212,15 +212,15 @@ export function SiteHeader() {
                     aria-current={active === link.href ? "true" : undefined}
                     className="group flex items-center justify-between gap-4 py-4 text-paper"
                   >
-                    <span className="flex items-baseline gap-4">
-                      <span className="w-6 font-mono text-[11px] text-dim tabular-nums">
+                    <span className="flex items-baseline gap-4 transition-transform duration-300 ease-[var(--ease-brand)] group-hover:translate-x-1">
+                      <span className="w-6 font-mono text-[11px] text-dim tabular-nums transition-colors duration-300 group-hover:text-muted">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="text-[clamp(1.75rem,7vw,2.25rem)] font-medium tracking-[-.04em]">
                         {link.label}
                       </span>
                     </span>
-                    <ArrowUpRightIcon className="size-5 shrink-0 text-dim transition-colors group-hover:text-paper" />
+                    <ArrowUpRightIcon className="size-5 shrink-0 text-dim transition-[translate,color] duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-paper" />
                   </a>
                 </li>
               ))}

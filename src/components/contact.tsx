@@ -304,10 +304,10 @@ export function Contact() {
                     href={site.contact.instagramUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="link-line inline-flex items-center gap-1.5 break-all text-base text-paper"
+                    className="link-line group inline-flex items-center gap-1.5 break-all text-base text-paper"
                   >
                     {site.contact.instagramHandle}
-                    <ArrowUpRightIcon className="size-3.5 text-lavender" />
+                    <ArrowUpRightIcon className="size-3.5 text-lavender transition-transform duration-300 ease-[var(--ease-brand)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
                 </dd>
               </div>

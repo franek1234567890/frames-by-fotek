@@ -70,16 +70,16 @@ export function Faq() {
                       aria-expanded={open}
                       aria-controls={answerId}
                       onClick={() => setOpenIndex(open ? null : index)}
-                      className="flex w-full items-start justify-between gap-6 py-5 text-left sm:py-6"
+                      className="group flex w-full items-start justify-between gap-6 py-5 text-left sm:py-6"
                     >
                       <span className="flex items-baseline gap-4">
-                        <span className="font-mono text-[11px] text-dim tabular-nums">
+                        <span className="font-mono text-[11px] text-dim tabular-nums transition-colors duration-200 group-hover:text-muted">
                           {String(index + 1).padStart(2, "0")}
                         </span>
                         <span
                           className={cn(
-                            "text-base font-medium tracking-[-.01em] transition-colors duration-200 sm:text-lg",
-                            open ? "text-paper" : "text-paper/90",
+                            "text-base font-medium tracking-[-.01em] transition-[color,translate] duration-200 ease-[var(--ease-brand)] group-hover:translate-x-1 sm:text-lg",
+                            open ? "text-paper" : "text-paper/90 group-hover:text-paper",
                           )}
                         >
                           {item.question}
@@ -92,7 +92,7 @@ export function Faq() {
                           "faq-sign mt-0.5 grid size-6 shrink-0 place-items-center rounded-[6px] border border-line transition-colors duration-200",
                           open
                             ? "border-line-strong text-lavender"
-                            : "text-muted",
+                            : "text-muted group-hover:border-line-strong group-hover:text-lavender",
                         )}
                       >
                         <PlusIcon className="size-3.5" />
