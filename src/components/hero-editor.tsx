@@ -446,7 +446,7 @@ export function HeroEditor() {
                       <div
                         key={t.start}
                         data-at={popDelay(t.start)}
-                        className="absolute inset-y-0 left-0 w-px"
+                        className="absolute inset-y-0 left-0 w-px track-target"
                         style={{
                           left: `${(t.start / TIMELINE_SECONDS) * 100}%`,
                           borderLeft: `2px solid ${t.color}`,

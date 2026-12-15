@@ -570,10 +570,9 @@ textarea.field {
     }
   }
 
-  .editor-window[data-anim="true"] [data-at]:hover {
-    border-left-width: 4px;
-    transition: border-left-width 0.2s var(--ease-brand), box-shadow 0.2s var(--ease-brand);
-    box-shadow: 0 0 8px var(--color-violet-light);
+  .editor-window[data-anim="true"] .track-target:hover {
+    transition: box-shadow 0.2s var(--ease-brand);
+    box-shadow: 0 0 12px var(--color-violet-light);
   }
 }
 
