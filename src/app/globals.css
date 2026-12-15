@@ -475,6 +475,103 @@ textarea.field {
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
+   Hero editor — animowany workspace (Premiere-like)
+   Stan w HTML = pełna oś czasu (no-JS, prefers-reduced-motion).
+   JS, gdy ruch jest dozwolony, dodaje data-anim="true" i przełącza data-on.
+   ───────────────────────────────────────────────────────────────────────── */
+.editor-window {
+  container-type: inline-size;
+}
+
+.editor-tabs {
+  display: none;
+}
+
+.editor-project {
+  display: none;
+}
+
+.editor-playhead {
+  left: 48.27%;
+}
+
+@container (min-width: 460px) {
+  .editor-project {
+    display: flex;
+  }
+}
+
+@container (min-width: 520px) {
+  .editor-tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+}
+
+.editor-ruler {
+  background-image:
+    linear-gradient(to right, var(--color-line-strong) 0 1px, transparent 1px),
+    linear-gradient(to right, var(--color-line) 0 1px, transparent 1px);
+  background-repeat: repeat-x, repeat-x;
+  background-position: left bottom, left bottom;
+  background-size:
+    calc(100% / 30) 4px,
+    calc(100% / 6) 7px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .editor-window[data-anim="true"] .editor-playhead {
+    left: 0;
+  }
+
+  .editor-window[data-anim="true"] [data-at]:not([data-on="true"]) {
+    opacity: 0;
+  }
+
+  .editor-window[data-anim="true"] [data-at][data-on="true"] {
+    animation: editor-pop 0.44s var(--ease-brand) both;
+    transform-origin: left center;
+  }
+
+  .editor-window[data-anim="true"]
+    [data-at][data-kind="line"][data-on="true"] {
+    animation-name: editor-line-pop;
+    transform-origin: left top;
+  }
+
+  @keyframes editor-pop {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 2px, 0) scale(0.82);
+    }
+    55% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes editor-line-pop {
+    0% {
+      opacity: 0;
+      transform: scaleY(0.05);
+    }
+    55% {
+      opacity: 1;
+      transform: scaleY(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
    Marquee
    ───────────────────────────────────────────────────────────────────────── */
 .marquee {

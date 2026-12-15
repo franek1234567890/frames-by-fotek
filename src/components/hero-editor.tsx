@@ -1,198 +1,466 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import { TransportIcon } from "./icons";
 
-type ClipTone = "video" | "graphic" | "audio";
+const TIMELINE_SECONDS = 30;
+const FPS = 25;
+const LOOP_MS = 12_000;
 
-function Clip({
-  tone = "video",
-  width,
-  label,
-}: {
-  tone?: ClipTone;
-  width: string;
+type Tone = "video" | "nest" | "graphic" | "audio";
+
+type ClipSpec = {
+  id: string;
   label: string;
-}) {
-  if (tone === "audio") {
-    const bars = [
-      28, 52, 36, 74, 44, 88, 58, 32, 66, 48, 80, 40, 60, 30, 72, 46, 86, 54,
-      38, 68, 42, 78, 34, 58,
-    ];
+  tone: Tone;
+  /** Początek / koniec na osi czasu, w sekundach (0–30). */
+  start: number;
+  end: number;
+};
 
-    return (
-      <div
-        className="flex h-full items-center gap-px overflow-hidden rounded-[4px] border border-line-soft bg-ink-2 px-1.5"
-        style={{ width }}
-      >
-        {bars.map((height, index) => (
-          <span
-            key={`${height}-${index}`}
-            className="w-px shrink-0 bg-lavender/60"
-            style={{ height: `${height}%` }}
-          />
-        ))}
-      </div>
-    );
-  }
+/** Fikcyjne, dekoracyjne nazwy — makieta nie udaje prawdziwej realizacji. */
+const NEST_CLIPS: ClipSpec[] = [
+  { id: "v3-a", label: "NEST_INTRO", tone: "nest", start: 3.0, end: 8.4 },
+  { id: "v3-b", label: "NEST_OUTRO", tone: "nest", start: 22.0, end: 28.2 },
+];
+
+const GRAPHIC_CLIPS: ClipSpec[] = [
+  { id: "v2-a", label: "TITLE_01.mogrt", tone: "graphic", start: 1.5, end: 7.0 },
+  { id: "v2-b", label: "LOGO.mogrt", tone: "graphic", start: 15.6, end: 20.1 },
+  { id: "v2-c", label: "CTA_02.mogrt", tone: "graphic", start: 23.4, end: 28.2 },
+];
+
+const VIDEO_CLIPS: ClipSpec[] = [
+  { id: "v1-a", label: "A001_C012", tone: "video", start: 0.2, end: 3.8 },
+  { id: "v1-b", label: "A001_C013", tone: "video", start: 3.8, end: 8.6 },
+  { id: "v1-c", label: "A001_C014", tone: "video", start: 8.6, end: 12.5 },
+  { id: "v1-d", label: "B002_C001", tone: "video", start: 15.0, end: 21.0 },
+  { id: "v1-e", label: "B002_C002", tone: "video", start: 21.0, end: 25.2 },
+  { id: "v1-f", label: "C003_C001", tone: "video", start: 25.2, end: 29.4 },
+];
+
+const AUDIO_CLIPS: ClipSpec[] = [
+  { id: "a1-a", label: "music_master.wav", tone: "audio", start: 0.2, end: 18.0 },
+  { id: "a1-b", label: "room_tone.wav", tone: "audio", start: 19.2, end: 26.4 },
+];
+
+const TRACKS: { label: string; clips: ClipSpec[] }[] = [
+  { label: "V3", clips: NEST_CLIPS },
+  { label: "V2", clips: GRAPHIC_CLIPS },
+  { label: "V1", clips: VIDEO_CLIPS },
+  { label: "A1", clips: AUDIO_CLIPS },
+];
+
+/** Znaczniki (cienkie linie) w sekundach osi czasu. */
+const MARKERS = [3.8, 8.6, 12.5, 18.0, 21.0, 25.2];
+
+/** Projekt — panel po lewej; kolory kropek odpowiadają kategoriom klipów. */
+const PROJECT_ITEMS = [
+  { label: "A001_C012", swatch: "bg-[#94aad6]" },
+  { label: "A001_C013", swatch: "bg-[#94aad6]" },
+  { label: "NEST_INTRO", swatch: "bg-[#818cf8]" },
+  { label: "TITLE_01.mogrt", swatch: "bg-[#a78bfa]" },
+  { label: "LOGO.mogrt", swatch: "bg-[#a78bfa]" },
+  { label: "music_master.wav", swatch: "bg-[#c4b5fd]" },
+];
+
+/** Deterministyczne słupki waveformu (stałe — bez losowości przy hydracji). */
+const WAVE_BARS = Array.from({ length: 40 }, (_, index) =>
+  Math.round(24 + 64 * Math.abs(Math.sin(index * 1.31) * Math.cos(index * 0.47))),
+);
+
+/** Kolory kategorii: chłodny błękit (wideo), indygo (nest), fiolet (mogrt). */
+const TONE_CLASSES: Record<Exclude<Tone, "audio">, string> = {
+  video:
+    "border-[rgba(148,170,214,0.28)] bg-[rgba(148,170,214,0.11)] text-[#c3d0ea]",
+  nest: "border-[rgba(129,140,248,0.38)] bg-[rgba(99,102,241,0.17)] text-[#bcc6ff]",
+  graphic:
+    "border-[rgba(167,139,250,0.4)] bg-[rgba(139,92,246,0.18)] text-[#d0c0ff]",
+};
+
+const STATIC_FULL = "00:00:14:12";
+const STATIC_SHORT = "00:14 / 00:30";
+const STATIC_ACTIVE = "SEKWENCJA_01";
+
+function popDelay(seconds: number) {
+  return Math.round((seconds / TIMELINE_SECONDS) * LOOP_MS);
+}
+
+function timecode(frames: number) {
+  const frame = frames % FPS;
+  const totalSeconds = Math.floor(frames / FPS);
+  const seconds = totalSeconds % 60;
+  const minutes = Math.floor(totalSeconds / 60) % 60;
+  const hours = Math.floor(totalSeconds / 3600);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}:${pad(frame)}`;
+}
+
+function TimelineClip({ clip }: { clip: ClipSpec }) {
+  const tone = clip.tone;
+  const left = (clip.start / TIMELINE_SECONDS) * 100;
+  const width = ((clip.end - clip.start) / TIMELINE_SECONDS) * 100;
 
   return (
     <div
-      className={`flex h-full items-center overflow-hidden rounded-[4px] border px-1.5 ${
-        tone === "graphic"
-          ? "border-violet/30 bg-violet/15"
-          : "border-line-soft bg-surface-2"
-      }`}
-      style={{ width }}
+      data-at={popDelay(clip.start)}
+      className="absolute inset-y-0"
+      style={{ left: `${left}%`, width: `${width}%` }}
     >
-      <span
-        className={`truncate font-mono text-[10px] leading-none ${
-          tone === "graphic" ? "text-lavender" : "text-dim"
-        }`}
-      >
-        {label}
-      </span>
-    </div>
-  );
-}
-
-function Track({
-  label,
-  children,
-  muted,
-}: {
-  label: string;
-  children: React.ReactNode;
-  muted?: boolean;
-}) {
-  return (
-    <div className={muted ? "flex items-center gap-2 opacity-60" : "flex items-center gap-2"}>
-      <span className="w-4 shrink-0 font-mono text-[10px] leading-none text-dim">
-        {label}
-      </span>
-      <div className="flex h-[22px] flex-1 gap-px">{children}</div>
+      {tone === "audio" ? (
+        <div className="flex h-full items-center gap-px overflow-hidden rounded-[4px] border border-line-soft bg-ink px-1.5">
+          {WAVE_BARS.map((height, index) => (
+            <span
+              key={index}
+              className="min-w-0 flex-1 bg-[rgba(196,181,253,0.55)]"
+              style={{ height: `${height}%` }}
+            />
+          ))}
+        </div>
+      ) : (
+        <div
+          className={`flex h-full items-center overflow-hidden rounded-[4px] border px-1 ${TONE_CLASSES[tone]}`}
+        >
+          <span className="truncate font-mono text-[9px] leading-none">
+            {clip.label}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
 
 /**
- * Dekoracyjna makieta okna edycyjnego. To nie zrzut prawdziwego projektu —
- * pokazuje układ pracy (podgląd, os czasu, transport) bez udawania realizacji.
+ * Animowany, dekoracyjny workspace w stylu Premiere Pro.
+ *
+ * Statyczny HTML (no-JS, prefers-reduced-motion) pokazuje pełną oś czasu
+ * z czasem 00:00:14:12. Gdy ruch jest dozwolony, efekt uruchamia pętlę:
+ * głowica przechodzi od 00:00 do 00:30, a klipy, nesty, mogrty i znaczniki
+ * wyskakują w rytm jej pozycji (atrybuty `data-on` ustawiane bez renderów
+ * Reacta). Czas w podglądzie i na dole liczy się razem z głowicą.
  */
 export function HeroEditor() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const laneRef = useRef<HTMLDivElement>(null);
+  const playheadRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const lane = laneRef.current;
+    const playhead = playheadRef.current;
+    if (!root || !lane || !playhead) return;
+
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motionQuery.matches) return;
+
+    const popEvents = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-at]"),
+    ).map((el) => ({ el, at: Number(el.dataset.at ?? "0") }));
+    const fullTimecodes = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-tc-full]"),
+    );
+    const shortTimecodes = Array.from(
+      root.querySelectorAll<HTMLElement>("[data-tc-short]"),
+    );
+    const activeClipEl = root.querySelector<HTMLElement>("[data-active-clip]");
+
+    let laneWidth = lane.getBoundingClientRect().width;
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) laneWidth = entry.contentRect.width;
+    });
+    resizeObserver.observe(lane);
+
+    let visible = true;
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+    });
+    visibilityObserver.observe(root);
+
+    root.dataset.anim = "true";
+
+    let raf = 0;
+    let lastFull = "";
+    let lastShort = "";
+    let lastActive = "";
+    const started = performance.now();
+
+    const render = (now: number) => {
+      raf = requestAnimationFrame(render);
+      if (!visible || laneWidth <= 0) return;
+
+      const elapsed = (now - started) % LOOP_MS;
+      const progress = elapsed / LOOP_MS;
+      const timeSeconds = progress * TIMELINE_SECONDS;
+      const frames = Math.min(
+        Math.floor(timeSeconds * FPS),
+        TIMELINE_SECONDS * FPS,
+      );
+
+      playhead.style.transform = `translate3d(${(progress * laneWidth).toFixed(2)}px, 0, 0)`;
+
+      for (const event of popEvents) {
+        const on = elapsed >= event.at ? "true" : "false";
+        if (event.el.dataset.on !== on) event.el.dataset.on = on;
+      }
+
+      const full = timecode(frames);
+      if (full !== lastFull) {
+        lastFull = full;
+        for (const el of fullTimecodes) el.textContent = full;
+      }
+
+      const short = `00:${String(Math.floor(timeSeconds)).padStart(2, "0")} / 00:${TIMELINE_SECONDS}`;
+      if (short !== lastShort) {
+        lastShort = short;
+        for (const el of shortTimecodes) el.textContent = short;
+      }
+
+      if (activeClipEl) {
+        const active =
+          VIDEO_CLIPS.find(
+            (clip) => timeSeconds >= clip.start && timeSeconds < clip.end,
+          )?.label ?? STATIC_ACTIVE;
+        if (active !== lastActive) {
+          lastActive = active;
+          activeClipEl.textContent = active;
+        }
+      }
+    };
+
+    raf = requestAnimationFrame(render);
+
+    const stopMotion = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      delete root.dataset.anim;
+      playhead.style.removeProperty("transform");
+      for (const event of popEvents) delete event.el.dataset.on;
+      for (const el of fullTimecodes) el.textContent = STATIC_FULL;
+      for (const el of shortTimecodes) el.textContent = STATIC_SHORT;
+      if (activeClipEl) activeClipEl.textContent = STATIC_ACTIVE;
+    };
+
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) stopMotion();
+    };
+    motionQuery.addEventListener("change", onMotionChange);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      motionQuery.removeEventListener("change", onMotionChange);
+      delete root.dataset.anim;
+      playhead.style.removeProperty("transform");
+      for (const event of popEvents) delete event.el.dataset.on;
+    };
+  }, []);
+
   return (
     <figure className="relative">
       <div
+        ref={rootRef}
         aria-hidden="true"
-        className="overflow-hidden rounded-[14px] border border-line bg-ink-2"
+        className="editor-window relative overflow-hidden rounded-[14px] border border-line bg-ink-2"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
+        {/* Pasek projektu + obszary robocze */}
+        <div className="flex items-center justify-between gap-3 border-b border-line px-3 py-2.5 sm:px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="size-2 shrink-0 rounded-[1px] bg-violet-light" />
+            <span className="grid size-[22px] shrink-0 place-items-center rounded-[4px] border border-[rgba(167,139,250,0.32)] bg-[rgba(139,92,246,0.16)] font-mono text-[10px] font-medium leading-none text-lavender">
+              Pr
+            </span>
             <span className="truncate font-mono text-[11px] text-paper">
               FRAMES_BY_FOTEK.prproj
             </span>
           </div>
+
+          <div className="editor-tabs shrink-0 font-mono text-[10px] leading-none">
+            {["Import", "Edit", "Color", "Effects", "Graphics"].map((tab) => (
+              <span
+                key={tab}
+                className={
+                  tab === "Edit"
+                    ? "rounded-[3px] bg-surface px-1.5 py-1 text-paper"
+                    : "px-1.5 py-1 text-dim"
+                }
+              >
+                {tab}
+              </span>
+            ))}
+          </div>
+
           <span className="shrink-0 font-mono text-[11px] text-dim tabular-nums">
             4K · 25 fps
           </span>
         </div>
 
         <div className="p-3 sm:p-4">
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] bg-ink ring-1 ring-line-soft">
-            <div className="absolute inset-y-0 left-1/3 w-px bg-white/[.05]" />
-            <div className="absolute inset-y-0 left-2/3 w-px bg-white/[.05]" />
-            <div className="absolute inset-x-0 top-1/3 h-px bg-white/[.04]" />
-            <div className="absolute inset-x-0 top-2/3 h-px bg-white/[.04]" />
+          <div className="flex gap-3">
+            {/* Panel Project (szersze okno) */}
+            <aside className="editor-project w-[126px] shrink-0 flex-col border-r border-line pr-3">
+              <p className="flex items-center justify-between font-mono text-[10px] leading-none text-muted">
+                Project
+                <span className="text-dim">07</span>
+              </p>
+              <ul className="mt-2 space-y-0.5 font-mono text-[10px] leading-none">
+                <li className="-mx-1.5 flex items-center gap-1.5 rounded-[3px] bg-surface px-1.5 py-1.5 text-paper">
+                  <span className="size-1.5 shrink-0 rounded-[1px] bg-violet-light" />
+                  <span className="truncate">SEKWENCJA_01</span>
+                </li>
+                {PROJECT_ITEMS.map((item) => (
+                  <li
+                    key={item.label}
+                    className="flex items-center gap-1.5 py-1 pl-1 text-muted"
+                  >
+                    <span
+                      className={`size-[5px] shrink-0 rounded-[1px] ${item.swatch}`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </aside>
 
-            <span className="absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-white/25" />
-            <span className="absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-white/25" />
-            <span className="absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/25" />
-            <span className="absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-white/25" />
+            {/* Program monitor */}
+            <div className="min-w-0 flex-1">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-[4px] bg-ink ring-1 ring-line-soft">
+                <div className="absolute inset-y-0 left-1/3 w-px bg-white/[.05]" />
+                <div className="absolute inset-y-0 left-2/3 w-px bg-white/[.05]" />
+                <div className="absolute inset-x-0 top-1/3 h-px bg-white/[.04]" />
+                <div className="absolute inset-x-0 top-2/3 h-px bg-white/[.04]" />
 
-            <span className="absolute left-7 top-3 font-mono text-[10px] text-dim">
-              Preview
-            </span>
-            <span className="absolute right-7 top-3 font-mono text-[10px] text-dim tabular-nums">
-              00:00:14:12
-            </span>
+                <span className="absolute left-3 top-3 h-2.5 w-2.5 border-l border-t border-white/25" />
+                <span className="absolute right-3 top-3 h-2.5 w-2.5 border-r border-t border-white/25" />
+                <span className="absolute bottom-3 left-3 h-2.5 w-2.5 border-b border-l border-white/25" />
+                <span className="absolute bottom-3 right-3 h-2.5 w-2.5 border-b border-r border-white/25" />
 
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span
-                className="font-mono text-[clamp(3.25rem,7vw,4.75rem)] font-medium leading-none tracking-[-.1em] text-transparent"
-                style={{ WebkitTextStroke: "1px rgba(245,245,247,.2)" }}
-              >
-                F/F
-              </span>
-            </div>
+                <div className="absolute inset-x-7 top-3 flex items-center justify-between gap-3 font-mono text-[10px] leading-none">
+                  <span className="flex min-w-0 items-center gap-1.5 text-dim">
+                    <span className="shrink-0">Program</span>
+                    <span className="shrink-0 text-line-strong">/</span>
+                    <span
+                      data-active-clip
+                      className="truncate text-muted"
+                    >
+                      {STATIC_ACTIVE}
+                    </span>
+                  </span>
+                  <span
+                    data-tc-full
+                    className="shrink-0 text-dim tabular-nums"
+                  >
+                    {STATIC_FULL}
+                  </span>
+                </div>
 
-            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
-              <div>
-                <p className="font-mono text-[10px] text-muted">
-                  YOUR VISION.
-                </p>
-                <p className="mt-1 text-lg font-medium tracking-[-.03em] text-paper sm:text-xl">
-                  MY EDIT<span className="text-violet-light">.</span>
-                </p>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span
+                    className="font-mono text-[clamp(3.25rem,7vw,4.75rem)] font-medium leading-none tracking-[-.1em] text-transparent"
+                    style={{ WebkitTextStroke: "1px rgba(245,245,247,.2)" }}
+                  >
+                    F/F
+                  </span>
+                </div>
+
+                <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
+                  <div>
+                    <p className="font-mono text-[10px] text-muted">
+                      YOUR VISION.
+                    </p>
+                    <p className="mt-1 text-lg font-medium tracking-[-.03em] text-paper sm:text-xl">
+                      MY EDIT<span className="text-violet-light">.</span>
+                    </p>
+                  </div>
+                  <span
+                    data-tc-short
+                    className="font-mono text-[10px] text-dim tabular-nums"
+                  >
+                    {STATIC_SHORT}
+                  </span>
+                </div>
               </div>
-              <span className="font-mono text-[10px] text-dim tabular-nums">
-                00:14 / 00:30
-              </span>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-line px-3 pb-3 sm:px-4 sm:pb-4">
-          <div className="flex items-center justify-between py-2 font-mono text-[10px] text-dim tabular-nums">
-            <span>00:00</span>
-            <span className="hidden sm:inline">00:05</span>
-            <span>00:10</span>
-            <span className="hidden sm:inline">00:15</span>
-            <span>00:20</span>
-            <span className="hidden sm:inline">00:25</span>
-            <span>00:30</span>
-          </div>
-
-          <div className="relative mt-1 space-y-1">
-            <div className="hidden sm:block">
-              <Track label="V2">
-                <span style={{ width: "9%" }} />
-                <Clip tone="graphic" width="26%" label="TITLE_01.mogrt" />
-                <span style={{ width: "24%" }} />
-                <Clip tone="graphic" width="18%" label="LOGO.mogrt" />
-              </Track>
+        {/* Oś czasu */}
+        <div className="border-t border-line px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3">
+          <div className="flex gap-2">
+            <div className="flex w-5 shrink-0 flex-col font-mono text-[10px] leading-none text-dim tabular-nums">
+              <span className="h-5" />
+              <div className="mt-1 space-y-1">
+                {TRACKS.map((track) => (
+                  <span
+                    key={track.label}
+                    className="flex h-[22px] items-center"
+                  >
+                    {track.label}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            <Track label="V1">
-              <Clip width="18%" label="A001_C012" />
-              <Clip width="22%" label="A001_C013" />
-              <Clip width="14%" label="A001_C014" />
-              <span style={{ width: "6%" }} />
-              <Clip width="20%" label="B002_C001" />
-            </Track>
+            <div ref={laneRef} className="relative min-w-0 flex-1">
+              <div className="editor-ruler flex h-5 items-start justify-between font-mono text-[10px] leading-none text-dim tabular-nums">
+                <span>00:00</span>
+                <span className="hidden sm:inline">00:05</span>
+                <span>00:10</span>
+                <span className="hidden sm:inline">00:15</span>
+                <span>00:20</span>
+                <span className="hidden sm:inline">00:25</span>
+                <span>00:30</span>
+              </div>
 
-            <div className="hidden sm:block">
-              <Track label="A1">
-                <Clip tone="audio" width="60%" label="music_master.wav" />
-                <span style={{ width: "7%" }} />
-                <Clip tone="audio" width="24%" label="room_tone.wav" />
-              </Track>
-            </div>
+              <div className="mt-1 space-y-1">
+                {TRACKS.map((track) => (
+                  <div key={track.label} className="relative h-[22px]">
+                    {track.clips.map((clip) => (
+                      <TimelineClip key={clip.id} clip={clip} />
+                    ))}
+                  </div>
+                ))}
+              </div>
 
-            <div className="pointer-events-none absolute -top-1 bottom-0 left-[38%] w-px bg-violet-light">
-              <span className="absolute -left-[3px] -top-[2px] size-[7px] rounded-[1px] bg-violet-light" />
+              {MARKERS.map((seconds) => (
+                <div
+                  key={seconds}
+                  data-at={popDelay(seconds)}
+                  data-kind="line"
+                  className="pointer-events-none absolute inset-y-0 z-10 w-px"
+                  style={{
+                    left: `${(seconds / TIMELINE_SECONDS) * 100}%`,
+                  }}
+                >
+                  <span className="absolute inset-y-0 left-0 w-px bg-[rgba(240,171,252,0.35)]" />
+                  <span className="absolute left-1/2 top-[15px] size-[6px] -translate-x-1/2 rotate-45 rounded-[1px] bg-[#f0abfc]" />
+                </div>
+              ))}
+
+              <div
+                ref={playheadRef}
+                className="editor-playhead pointer-events-none absolute inset-y-0 z-30 w-px"
+              >
+                <span className="absolute inset-y-0 left-0 w-px bg-violet-light" />
+                <span className="absolute -left-[4px] top-0 h-[11px] w-[9px] rounded-[2px] bg-violet-light" />
+              </div>
             </div>
           </div>
         </div>
 
+        {/* Pasek transportu */}
         <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-2.5">
           <span className="flex items-center gap-2 font-mono text-[11px] text-muted">
             <TransportIcon className="h-3 w-3 text-paper" />
-            <span className="tabular-nums">00:00:14:12</span>
+            <span data-tc-full className="tabular-nums">
+              {STATIC_FULL}
+            </span>
           </span>
           <span className="font-mono text-[11px] text-dim">1920 × 1080</span>
         </div>
       </div>
 
       <figcaption className="mt-3 flex items-center justify-between gap-4 font-mono text-[11px] text-dim">
-        <span>Timeline — układ roboczy</span>
+        <span>Premiere Pro — układ roboczy</span>
         <span className="tabular-nums">01 / 01</span>
       </figcaption>
     </figure>
