@@ -5,7 +5,7 @@ import { TransportIcon } from "./icons";
 
 const TIMELINE_SECONDS = 30;
 const FPS = 25;
-const LOOP_MS = 12_000;
+const LOOP_MS = 18_000; // slowed from 12s → 18s per loop (30s timeline)
 
 type Tone = "video" | "nest" | "graphic" | "audio";
 
@@ -28,6 +28,8 @@ const GRAPHIC_CLIPS: ClipSpec[] = [
   { id: "v2-a", label: "TITLE_01.mogrt", tone: "graphic", start: 1.5, end: 7.0 },
   { id: "v2-b", label: "LOGO.mogrt", tone: "graphic", start: 15.6, end: 20.1 },
   { id: "v2-c", label: "CTA_02.mogrt", tone: "graphic", start: 23.4, end: 28.2 },
+  { id: "v2-d", label: "TRANS_01.wave", tone: "graphic", start: 9.0, end: 11.0 },
+  { id: "v2-e", label: "TRANS_02.wave", tone: "graphic", start: 18.5, end: 20.5 },
 ];
 
 const VIDEO_CLIPS: ClipSpec[] = [
@@ -37,11 +39,17 @@ const VIDEO_CLIPS: ClipSpec[] = [
   { id: "v1-d", label: "B002_C001", tone: "video", start: 15.0, end: 21.0 },
   { id: "v1-e", label: "B002_C002", tone: "video", start: 21.0, end: 25.2 },
   { id: "v1-f", label: "C003_C001", tone: "video", start: 25.2, end: 29.4 },
+  { id: "v1-g", label: "D001_C001", tone: "video", start: 0.8, end: 2.5 },
+  { id: "v1-h", label: "D001_C002", tone: "video", start: 2.5, end: 5.0 },
+  { id: "v1-i", label: "D001_C003", tone: "video", start: 5.0, end: 7.5 },
 ];
 
 const AUDIO_CLIPS: ClipSpec[] = [
   { id: "a1-a", label: "music_master.wav", tone: "audio", start: 0.2, end: 18.0 },
   { id: "a1-b", label: "room_tone.wav", tone: "audio", start: 19.2, end: 26.4 },
+  { id: "a1-c", label: "sfx_bang.wav", tone: "audio", start: 3.0, end: 3.4 },
+  { id: "a1-d", label: "sfx_ring.wav", tone: "audio", start: 7.5, end: 8.0 },
+  { id: "a1-e", label: "sfx_click.wav", tone: "audio", start: 12.5, end: 12.9 },
 ];
 
 const TRACKS: { label: string; clips: ClipSpec[] }[] = [
@@ -52,16 +60,32 @@ const TRACKS: { label: string; clips: ClipSpec[] }[] = [
 ];
 
 /** Znaczniki (cienkie linie) w sekundach osi czasu. */
-const MARKERS = [3.8, 8.6, 12.5, 18.0, 21.0, 25.2];
+const MARKERS = [3.8, 5.0, 7.5, 8.6, 12.5, 15.2, 18.0, 21.0, 25.2];
+
+/** Kolory.tracking (ikony targetowania ścieżek / małe kafelki maskujące). */
+const TRACK_TARGETS = [
+  { track: "V1", start: 1.0, color: "rgba(148,170,214,0.4)" },
+  { track: "V1", start: 4.0, color: "rgba(148,170,214,0.4)" },
+  { track: "V1", start: 9.0, color: "rgba(148,170,214,0.4)" },
+  { track: "V2", start: 2.0, color: "rgba(167,139,250,0.4)" },
+  { track: "V2", start: 6.0, color: "rgba(167,139,250,0.4)" },
+  { track: "V2", start: 14.0, color: "rgba(167,139,250,0.4)" },
+  { track: "V3", start: 3.5, color: "rgba(129,140,248,0.4)" },
+  { track: "V3", start: 10.0, color: "rgba(129,140,248,0.4)" },
+  { track: "V3", start: 17.0, color: "rgba(129,140,248,0.4)" },
+  { track: "A1", start: 0.5, color: "rgba(196,181,253,0.4)" },
+  { track: "A1", start: 6.0, color: "rgba(196,181,253,0.4)" },
+  { track: "A1", start: 13.0, color: "rgba(196,181,253,0.4)" },
+];
 
 /** Projekt — panel po lewej; kolory kropek odpowiadają kategoriom klipów. */
 const PROJECT_ITEMS = [
-  { label: "A001_C012", swatch: "bg-[#94aad6]" },
-  { label: "A001_C013", swatch: "bg-[#94aad6]" },
-  { label: "NEST_INTRO", swatch: "bg-[#818cf8]" },
-  { label: "TITLE_01.mogrt", swatch: "bg-[#a78bfa]" },
-  { label: "LOGO.mogrt", swatch: "bg-[#a78bfa]" },
-  { label: "music_master.wav", swatch: "bg-[#c4b5fd]" },
+  { label: "A001_C012", swatch: "bg-[#9aa8c6]" },
+  { label: "A001_C013", swatch: "bg-[#9aa8c6]" },
+  { label: "NEST_INTRO", swatch: "bg-[#8792de]" },
+  { label: "TITLE_01.mogrt", swatch: "bg-[#a692e0]" },
+  { label: "LOGO.mogrt", swatch: "bg-[#a692e0]" },
+  { label: "music_master.wav", swatch: "bg-[#beb6e8]" },
 ];
 
 /** Deterministyczne słupki waveformu (stałe — bez losowości przy hydracji). */
@@ -72,10 +96,10 @@ const WAVE_BARS = Array.from({ length: 40 }, (_, index) =>
 /** Kolory kategorii: chłodny błękit (wideo), indygo (nest), fiolet (mogrt). */
 const TONE_CLASSES: Record<Exclude<Tone, "audio">, string> = {
   video:
-    "border-[rgba(148,170,214,0.28)] bg-[rgba(148,170,214,0.11)] text-[#c3d0ea]",
-  nest: "border-[rgba(129,140,248,0.38)] bg-[rgba(99,102,241,0.17)] text-[#bcc6ff]",
+    "border-[rgba(150,166,198,0.28)] bg-[rgba(150,166,198,0.1)] text-[#c0cade]",
+  nest: "border-[rgba(132,142,226,0.34)] bg-[rgba(104,114,200,0.15)] text-[#bcc4f2]",
   graphic:
-    "border-[rgba(167,139,250,0.4)] bg-[rgba(139,92,246,0.18)] text-[#d0c0ff]",
+    "border-[rgba(166,146,228,0.36)] bg-[rgba(132,108,210,0.16)] text-[#d1c4f5]",
 };
 
 const STATIC_FULL = "00:00:14:12";
@@ -112,7 +136,7 @@ function TimelineClip({ clip }: { clip: ClipSpec }) {
           {WAVE_BARS.map((height, index) => (
             <span
               key={index}
-              className="min-w-0 flex-1 bg-[rgba(196,181,253,0.55)]"
+              className="min-w-0 flex-1 bg-[rgba(190,182,238,0.52)]"
               style={{ height: `${height}%` }}
             />
           ))}
@@ -417,6 +441,18 @@ export function HeroEditor() {
                     {track.clips.map((clip) => (
                       <TimelineClip key={clip.id} clip={clip} />
                     ))}
+                    {/* Track target / mask icons */}
+                    {TRACK_TARGETS.filter((t) => t.track === track.label).map((t) => (
+                      <div
+                        key={t.start}
+                        data-at={popDelay(t.start)}
+                        className="absolute inset-y-0 left-0 w-px"
+                        style={{
+                          left: `${(t.start / TIMELINE_SECONDS) * 100}%`,
+                          borderLeft: `2px solid ${t.color}`,
+                        }}
+                      />
+                    ))}
                   </div>
                 ))}
               </div>
@@ -431,8 +467,8 @@ export function HeroEditor() {
                     left: `${(seconds / TIMELINE_SECONDS) * 100}%`,
                   }}
                 >
-                  <span className="absolute inset-y-0 left-0 w-px bg-[rgba(240,171,252,0.35)]" />
-                  <span className="absolute left-1/2 top-[15px] size-[6px] -translate-x-1/2 rotate-45 rounded-[1px] bg-[#f0abfc]" />
+                  <span className="absolute inset-y-0 left-0 w-px bg-[rgba(226,170,238,0.32)]" />
+                  <span className="absolute left-1/2 top-[15px] size-[6px] -translate-x-1/2 rotate-45 rounded-[1px] bg-[#e2aaee]" />
                 </div>
               ))}
 
