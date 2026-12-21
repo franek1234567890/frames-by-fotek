@@ -191,7 +191,6 @@ export function HeroEditor() {
     if (!root || !lane || !playhead) return;
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionQuery.matches) return;
 
     const popEvents = Array.from(
       root.querySelectorAll<HTMLElement>("[data-at]"),
@@ -216,14 +215,11 @@ export function HeroEditor() {
     });
     visibilityObserver.observe(root);
 
-    root.dataset.anim = "true";
-
     let raf = 0;
+    let started = 0;
     let lastFull = "";
     let lastShort = "";
     let lastActive = "";
-    const started = performance.now();
-
     const render = (now: number) => {
       raf = requestAnimationFrame(render);
       if (!visible || laneWidth <= 0) return;
@@ -267,8 +263,6 @@ export function HeroEditor() {
       }
     };
 
-    raf = requestAnimationFrame(render);
-
     const stopMotion = () => {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -280,10 +274,19 @@ export function HeroEditor() {
       if (activeClipEl) activeClipEl.textContent = STATIC_ACTIVE;
     };
 
+    const startMotion = () => {
+      if (raf || motionQuery.matches) return;
+      root.dataset.anim = "true";
+      started = performance.now();
+      raf = requestAnimationFrame(render);
+    };
+
     const onMotionChange = (event: MediaQueryListEvent) => {
       if (event.matches) stopMotion();
+      else startMotion();
     };
     motionQuery.addEventListener("change", onMotionChange);
+    startMotion();
 
     return () => {
       cancelAnimationFrame(raf);
