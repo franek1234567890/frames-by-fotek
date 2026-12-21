@@ -148,7 +148,7 @@ function TimelineClip({ clip, row, rows }: { clip: PositionedClip; row: number; 
       style={{ left: `${left}%`, width: `${width}%`, top: `${(row / rows) * 100}%`, height: `${100 / rows}%` }}
     >
       {tone === "audio" ? (
-        <div className="flex h-full items-center gap-px overflow-hidden rounded-[4px] border border-line-soft bg-ink px-1.5">
+        <div className="editor-tile flex h-full items-center gap-px overflow-hidden rounded-[4px] border border-line-soft bg-ink px-1.5">
           {WAVE_BARS.map((height, index) => (
             <span
               key={index}
@@ -159,7 +159,7 @@ function TimelineClip({ clip, row, rows }: { clip: PositionedClip; row: number; 
         </div>
       ) : (
         <div
-          className={`flex h-full items-center overflow-hidden rounded-[4px] border px-1 ${TONE_CLASSES[tone]}`}
+          className={`editor-tile flex h-full items-center overflow-hidden rounded-[4px] border px-1 ${TONE_CLASSES[tone]}`}
         >
           <span className="editor-clip-label truncate font-mono text-[10px] leading-none">
             {clip.label}

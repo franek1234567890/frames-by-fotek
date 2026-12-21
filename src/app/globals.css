@@ -531,6 +531,19 @@ textarea.field {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .editor-tile {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    transition:
+      filter 0.18s var(--ease-brand),
+      outline-color 0.18s var(--ease-brand);
+  }
+
+  .editor-tile:hover {
+    filter: brightness(1.16);
+    outline-color: rgba(245, 245, 247, 0.42);
+  }
+
   .editor-window[data-anim="true"] .editor-playhead {
     left: 0;
   }
@@ -553,15 +566,11 @@ textarea.field {
   @keyframes editor-pop {
     0% {
       opacity: 0;
-      transform: translate3d(0, 2px, 0) scale(0.82);
-    }
-    55% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1.015);
+      transform: translate3d(0, 2px, 0);
     }
     100% {
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
+      transform: translate3d(0, 0, 0);
     }
   }
 
@@ -570,20 +579,12 @@ textarea.field {
       opacity: 0;
       transform: scaleY(0.05);
     }
-    55% {
-      opacity: 1;
-      transform: scaleY(1.015);
-    }
     100% {
       opacity: 1;
       transform: scaleY(1);
     }
   }
 
-  .editor-window[data-anim="true"] .track-target:hover {
-    transition: box-shadow 0.2s var(--ease-brand);
-    box-shadow: 0 0 12px var(--color-violet-light);
-  }
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
