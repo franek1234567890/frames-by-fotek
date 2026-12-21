@@ -18,6 +18,22 @@ type ClipSpec = {
   end: number;
 };
 
+type PositionedClip = ClipSpec & { row: number };
+type TrackSpec = { label: string; clips: PositionedClip[]; rows: number };
+
+function layoutTrack(clips: ClipSpec[]): Pick<TrackSpec, "clips" | "rows"> {
+  const rowEnds: number[] = [];
+  const positioned = [...clips]
+    .sort((a, b) => a.start - b.start || a.end - b.end || a.id.localeCompare(b.id))
+    .map((clip) => {
+      let row = rowEnds.findIndex((end) => end <= clip.start);
+      if (row === -1) row = rowEnds.length;
+      rowEnds[row] = clip.end;
+      return { ...clip, row };
+    });
+  return { clips: positioned, rows: rowEnds.length };
+}
+
 /** Fikcyjne, dekoracyjne nazwy — makieta nie udaje prawdziwej realizacji. */
 const NEST_CLIPS: ClipSpec[] = [
   { id: "v3-a", label: "NEST_INTRO", tone: "nest", start: 3.0, end: 8.4 },
@@ -52,12 +68,12 @@ const AUDIO_CLIPS: ClipSpec[] = [
   { id: "a1-e", label: "sfx_click.wav", tone: "audio", start: 12.5, end: 12.9 },
 ];
 
-const TRACKS: { label: string; clips: ClipSpec[] }[] = [
+const TRACKS: TrackSpec[] = [
   { label: "V3", clips: NEST_CLIPS },
   { label: "V2", clips: GRAPHIC_CLIPS },
   { label: "V1", clips: VIDEO_CLIPS },
   { label: "A1", clips: AUDIO_CLIPS },
-];
+].map((track) => ({ label: track.label, ...layoutTrack(track.clips) }));
 
 /** Znaczniki (cienkie linie) w sekundach osi czasu. */
 const MARKERS = [3.8, 5.0, 7.5, 8.6, 12.5, 15.2, 18.0, 21.0, 25.2];
@@ -120,7 +136,7 @@ function timecode(frames: number) {
   return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}:${pad(frame)}`;
 }
 
-function TimelineClip({ clip }: { clip: ClipSpec }) {
+function TimelineClip({ clip, row, rows }: { clip: PositionedClip; row: number; rows: number }) {
   const tone = clip.tone;
   const left = (clip.start / TIMELINE_SECONDS) * 100;
   const width = ((clip.end - clip.start) / TIMELINE_SECONDS) * 100;
@@ -128,8 +144,8 @@ function TimelineClip({ clip }: { clip: ClipSpec }) {
   return (
     <div
       data-at={popDelay(clip.start)}
-      className="absolute inset-y-0"
-      style={{ left: `${left}%`, width: `${width}%` }}
+      className="absolute"
+      style={{ left: `${left}%`, width: `${width}%`, top: `${(row / rows) * 100}%`, height: `${100 / rows}%` }}
     >
       {tone === "audio" ? (
         <div className="flex h-full items-center gap-px overflow-hidden rounded-[4px] border border-line-soft bg-ink px-1.5">
@@ -416,7 +432,8 @@ export function HeroEditor() {
                 {TRACKS.map((track) => (
                   <span
                     key={track.label}
-                    className="flex h-[22px] items-center"
+                    className="flex items-center"
+                    style={{ height: `${track.rows * 22}px` }}
                   >
                     {track.label}
                   </span>
@@ -437,9 +454,9 @@ export function HeroEditor() {
 
               <div className="mt-1 space-y-1">
                 {TRACKS.map((track) => (
-                  <div key={track.label} className="relative h-[22px] overflow-hidden">
+                  <div key={track.label} className="relative" style={{ height: `${track.rows * 22}px` }}>
                     {track.clips.map((clip) => (
-                      <TimelineClip key={clip.id} clip={clip} />
+                      <TimelineClip key={clip.id} clip={clip} row={clip.row} rows={track.rows} />
                     ))}
                     {/* Track target / mask icons */}
                     {TRACK_TARGETS.filter((t) => t.track === track.label).map((t) => (
