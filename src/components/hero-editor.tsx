@@ -112,10 +112,10 @@ const WAVE_BARS = Array.from({ length: 40 }, (_, index) =>
 /** Kolory kategorii: chłodny błękit (wideo), indygo (nest), fiolet (mogrt). */
 const TONE_CLASSES: Record<Exclude<Tone, "audio">, string> = {
   video:
-    "border-[rgba(150,166,198,0.28)] bg-[rgba(150,166,198,0.1)] text-[#c0cade]",
-  nest: "border-[rgba(132,142,226,0.34)] bg-[rgba(104,114,200,0.15)] text-[#bcc4f2]",
+    "border-[rgba(150,166,198,0.38)] bg-[rgba(150,166,198,0.16)] text-[#d0d9eb]",
+  nest: "border-[rgba(132,142,226,0.42)] bg-[rgba(104,114,200,0.2)] text-[#d0d5ff]",
   graphic:
-    "border-[rgba(166,146,228,0.36)] bg-[rgba(132,108,210,0.16)] text-[#d1c4f5]",
+    "border-[rgba(166,146,228,0.44)] bg-[rgba(132,108,210,0.2)] text-[#e0d7ff]",
 };
 
 const STATIC_FULL = "00:00:14:12";
@@ -161,7 +161,7 @@ function TimelineClip({ clip, row, rows }: { clip: PositionedClip; row: number; 
         <div
           className={`flex h-full items-center overflow-hidden rounded-[4px] border px-1 ${TONE_CLASSES[tone]}`}
         >
-          <span className="truncate font-mono text-[9px] leading-none">
+          <span className="editor-clip-label truncate font-mono text-[10px] leading-none">
             {clip.label}
           </span>
         </div>
@@ -457,7 +457,11 @@ export function HeroEditor() {
 
               <div className="mt-1 space-y-1">
                 {TRACKS.map((track) => (
-                  <div key={track.label} className="relative" style={{ height: `${track.rows * 22}px` }}>
+                  <div
+                    key={track.label}
+                    className={`editor-track relative${track.rows > 1 ? " editor-track--stacked" : ""}`}
+                    style={{ height: `${track.rows * 22}px` }}
+                  >
                     {track.clips.map((clip) => (
                       <TimelineClip key={clip.id} clip={clip} row={clip.row} rows={track.rows} />
                     ))}

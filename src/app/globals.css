@@ -520,6 +520,16 @@ textarea.field {
     calc(100% / 6) 7px;
 }
 
+.editor-track--stacked {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 21px,
+    var(--color-line-soft) 21px,
+    var(--color-line-soft) 22px
+  );
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .editor-window[data-anim="true"] .editor-playhead {
     left: 0;
