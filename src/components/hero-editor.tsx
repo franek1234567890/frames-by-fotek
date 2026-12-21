@@ -144,7 +144,7 @@ function TimelineClip({ clip, row, rows }: { clip: PositionedClip; row: number; 
   return (
     <div
       data-at={popDelay(clip.start)}
-      className="absolute"
+      className="absolute z-[1]"
       style={{ left: `${left}%`, width: `${width}%`, top: `${(row / rows) * 100}%`, height: `${100 / rows}%` }}
     >
       {tone === "audio" ? (
@@ -466,7 +466,7 @@ export function HeroEditor() {
                       <div
                         key={t.start}
                         data-at={popDelay(t.start)}
-                        className="absolute inset-y-0 left-0 w-px track-target"
+                        className="pointer-events-none absolute inset-y-0 left-0 z-0 w-px track-target"
                         style={{
                           left: `${(t.start / TIMELINE_SECONDS) * 100}%`,
                           borderLeft: `2px solid ${t.color}`,
@@ -482,7 +482,7 @@ export function HeroEditor() {
                   key={seconds}
                   data-at={popDelay(seconds)}
                   data-kind="line"
-                  className="pointer-events-none absolute inset-y-0 z-10 w-px"
+                  className="pointer-events-none absolute inset-y-0 z-0 w-px"
                   style={{
                     left: `${(seconds / TIMELINE_SECONDS) * 100}%`,
                   }}
